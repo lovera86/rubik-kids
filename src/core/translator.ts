@@ -26,7 +26,7 @@ export interface Instruction {
 
 const LAYER_NAME: Record<Face, string> = {
   U: 'la fila de arriba', D: 'la fila de abajo', R: 'la columna de la derecha', L: 'la columna de la izquierda',
-  F: 'la cara que te mira', B: 'la cara de atrás',
+  F: 'la cara delantera', B: 'la cara de atrás',
 };
 
 const MOTION_ES: Record<ScreenMotion, string> = { up: 'hacia arriba', down: 'hacia abajo', left: 'hacia la izquierda', right: 'hacia la derecha' };

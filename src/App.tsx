@@ -11,7 +11,7 @@ import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
 import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/videoScan';
 import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
-import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
+import { AudioSettings, loadAudio, saveAudio, spanishVoices, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
 
 const SOLVED_COLORS: ColorName[] = faceStringToColors(SOLVED, { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' });
@@ -32,6 +32,14 @@ export default function App() {
   const [audio, setAudio] = useState<AudioSettings>(loadAudio);
   const [showSettings, setShowSettings] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => spanishVoices());
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const upd = () => setVoices(spanishVoices());
+    speechSynthesis.addEventListener?.('voiceschanged', upd);
+    return () => speechSynthesis.removeEventListener?.('voiceschanged', upd);
+  }, []);
+  useEffect(() => { if (showSettings) setVoices(spanishVoices()); }, [showSettings]);
   const [neutral, setNeutralState] = useState<Neutral>(() => { const n = loadNeutral(); applyNeutral(n); return n; });
   const setNeutral = (n: Neutral) => { applyNeutral(n); saveNeutral(n); setNeutralState(n); };
   useEffect(() => { document.documentElement.dataset.neutral = neutral; }, [neutral]);
@@ -61,6 +69,18 @@ export default function App() {
             <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
           </label>
           <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>🔊 Probar la voz</button>
+          {voices.length > 0 && (
+            <label>Voz
+              <select value={audio.voiceURI ?? ''} onChange={(e) => { const a = { ...audio, voiceURI: e.target.value || undefined }; setAudio(a); setVoiceInfo(testVoice(a)); }}>
+                <option value="">Automática (la más natural)</option>
+                {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+              </select>
+            </label>
+          )}
+          <label>Tono de la voz
+            <input type="range" min={0.8} max={1.5} step={0.05} value={audio.pitch ?? 1.1} onChange={(e) => setAudio({ ...audio, pitch: Number(e.target.value) })}
+              onPointerUp={(e) => setVoiceInfo(testVoice({ ...audio, pitch: Number(e.currentTarget.value) }))} />
+          </label>
           {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
           <div className="row">
             <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Cubo con blanco</button>
@@ -467,7 +487,7 @@ function Check({ s, update, say }: ScreenProps) {
   const [cam, setCam] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const refs = useMemo(() => refsFrom(s), [s.centerLab, s.colors]);
-  const where = face === 'F' ? 'la cara que te mira' : 'la cara de arriba';
+  const where = face === 'F' ? 'la cara delantera' : 'la cara de arriba';
   useEffect(() => { say(`Mira ${where}. ¿Se ve así?`); }, []);
 
   function onPhoto(rgbs: RGB[]) {
@@ -487,7 +507,7 @@ function Check({ s, update, say }: ScreenProps) {
       {face === 'U' && <p className="lead">Inclina un poco el cubo para mirar la cara de arriba, sin girar ninguna parte.</p>}
       {!cam && <FaceGrid colors={expColors} size="lg" />}
       {cam && (<>
-        <p className="lead">{face === 'F' ? 'Pon la cara que te mira delante de la cámara, con el centro de arriba hacia arriba.' : 'Pon la cara de arriba mirando a la cámara (la cara que te miraba queda abajo).'}</p>
+        <p className="lead">{face === 'F' ? 'Pon la cara delantera mirando a la cámara, con la cara de arriba hacia arriba.' : 'Pon la cara de arriba mirando a la cámara (la cara delantera queda abajo).'}</p>
         <Camera refs={refs} onStable={onPhoto} onError={(m) => { setCam(false); setMsg(m); }} />
       </>)}
       {msg && <div className="note warn">{msg}</div>}

@@ -7,7 +7,7 @@
  * así que se deja una pequeña pausa entre ambos.
  */
 const KEY = 'rubik-kids-audio';
-export interface AudioSettings { enabled: boolean; volume: number }
+export interface AudioSettings { enabled: boolean; volume: number; voiceURI?: string; pitch?: number }
 
 export function loadAudio(): AudioSettings {
   try { return { enabled: true, volume: 1, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { enabled: true, volume: 1 }; }
@@ -17,10 +17,25 @@ export function saveAudio(a: AudioSettings) { try { localStorage.setItem(KEY, JS
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
 let voice: SpeechSynthesisVoice | null = null;
+let chosenURI: string | undefined;
+let pitch = 1.1;
+
+/** Voces en español del dispositivo, las más naturales primero. */
+export function spanishVoices(): SpeechSynthesisVoice[] {
+  if (!synth) return [];
+  // Las voces "de red" o marcadas como naturales/mejoradas suenan mucho menos robóticas.
+  const score = (v: SpeechSynthesisVoice) =>
+    (/natural|neural|enhanced|premium|mejorada|online/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 5 : 0) +
+    (!v.localService ? 3 : 0) + (v.lang.replace('_', '-') === 'es-ES' ? 2 : 0) + (/compact|eloquence|espeak/i.test(v.name) ? -6 : 0);
+  return synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith('es')).sort((a, b) => score(b) - score(a));
+}
 function pickVoice() {
-  if (!synth) return;
-  const vs = synth.getVoices();
-  voice = vs.find((v) => v.lang.replace('_', '-') === 'es-ES') ?? vs.find((v) => v.lang.toLowerCase().startsWith('es')) ?? null;
+  const vs = spanishVoices();
+  voice = (chosenURI && vs.find((v) => v.voiceURI === chosenURI)) || vs[0] || null;
+}
+function applySettings(a: AudioSettings) {
+  pitch = a.pitch ?? 1.1;
+  if (a.voiceURI !== chosenURI) { chosenURI = a.voiceURI; pickVoice(); }
 }
 if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
 
@@ -33,7 +48,10 @@ function utter(text: string, volume: number) {
   u.lang = 'es-ES';
   if (!voice) pickVoice();
   if (voice) u.voice = voice;
-  u.rate = 0.92; u.pitch = 1.1; u.volume = volume;
+  u.rate = 0.92; u.volume = volume;
+  // Un poco más de alegría en las exclamaciones y un poco menos en las explicaciones: menos monótono.
+  u.pitch = Math.min(2, pitch + (/^¡/.test(text.trim()) ? 0.12 : 0));
+  if (voice?.lang) u.lang = voice.lang;
   return u;
 }
 
@@ -76,6 +94,7 @@ if (synth && typeof window !== 'undefined') {
 
 export function speak(text: string, a: AudioSettings, force = false) {
   if (!synth || (!a.enabled && !force)) return;
+  applySettings(a);
   if (!unlocked) { pending = { text, volume: a.volume }; return; }
   say(text, a.volume);
 }
@@ -83,6 +102,7 @@ export function speak(text: string, a: AudioSettings, force = false) {
 /** Para el botón "Probar la voz": se llama directamente desde el toque. */
 export function testVoice(a: AudioSettings): string {
   if (!synth) return 'Este navegador no tiene voz.';
+  applySettings(a);
   unlocked = true;
   if (synth.speaking || synth.pending) synth.cancel();
   synth.resume();
