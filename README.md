@@ -1,0 +1,86 @@
+# Rubik Kids: MVP
+
+App web (PWA) para que un niño de 3 a 8 años resuelva su cubo 3×3 con un solo movimiento por pantalla y sin notación.
+
+## Cómo ejecutarla
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # 32 pruebas automáticas
+npm run build      # versión de producción en dist/ (instalable como PWA)
+npm run preview    # sirve dist/
+```
+
+La cámara del navegador solo funciona en `https://` o en `localhost`. Para probarla en un móvil, publica `dist/` en un hosting con HTTPS o usa un túnel HTTPS.
+
+## Qué hace (flujo completo conectado)
+
+1. **Inicio**: botón EMPEZAR y "Seguir donde lo dejé". No pide cuenta.
+2. **Escaneo guiado de 6 caras**. Un cubo 3D de referencia anima el giro del cubo entero y hace brillar la cara que toca. Por cada cara:
+   - con cámara: guía 3×3, colores en vivo, foto, vista previa y corrección tocando la casilla;
+   - sin cámara: se pintan los colores a mano.
+   Avisa si un centro se repite.
+3. **Validación** (`src/core/validator.ts`): 54 casillas, 6 centros distintos, 9 de cada color, piezas que existen, sin duplicados, orientación de esquinas y aristas, y paridad. Las casillas sospechosas parpadean y el cubo no se da por válido si falla algo.
+4. **Confirmación**: cubo 3D que se gira con el dedo, más el desarrollo plano editable.
+5. **Solver**: Kociemba de dos fases (librería `cubejs`) en un Web Worker. La solución **se verifica con nuestro propio motor** antes de enseñarla. Si el estado es imposible o no se puede verificar, pide revisar las fotos y no inventa pasos.
+6. **Cómo sujetar el cubo**: "centro X hacia ti, centro Y arriba". El cubo no se vuelve a girar entero; todas las capas se ven desde esa posición.
+7. **Un cuarto de vuelta por pantalla**: capa resaltada (el resto atenuado), flecha curva, mano que gira con la capa, animación lenta en bucle con pausa, frase corta con voz, y los botones VER OTRA VEZ, YA LO HE HECHO y NECESITO AYUDA. Las medias vueltas se parten en dos pasos ("¡Otra vez igual!"). Los pasos se agrupan en misiones de 5, que se muestran como estrellas.
+8. **Comprobación tras "Ya lo he hecho"**:
+   - comprobación guiada: "¿Se ve así la cara que te mira?" con los 9 colores esperados. Para la capa de atrás se mira la cara de arriba, porque la de delante no cambia;
+   - comprobación real opcional con la cámara: compara la cara fotografiada con lo esperado y diagnostica si el giro estaba bien, si no se hizo o qué otro giro se hizo (`src/core/recovery.ts`).
+9. **Recuperación sin empezar de cero**:
+   - si giró al revés u otra capa, se insertan los giros que lo deshacen y se sigue;
+   - si giró el cubo entero sin querer, vuelve a la pantalla de cómo sujetarlo;
+   - si no se sabe qué pasó, se escanea otra vez y se calcula un camino nuevo desde el estado real.
+10. **Final**: confeti, mensaje, cubo resuelto girable y opción de volver a jugar.
+11. **Progreso local** en `localStorage`. Nunca se guardan ni se envían fotos: de cada foto solo quedan 9 colores medios.
+
+## Arquitectura (módulos del ticket)
+
+| Módulo | Archivo |
+|---|---|
+| Convención de orientación (única, documentada) | `src/core/geometry.ts` |
+| CubeState / motor de giros | `src/core/moves.ts`, `src/core/colors.ts` |
+| CubeValidator | `src/core/validator.ts` |
+| Solver (+ worker) | `src/core/solver.ts`, `src/core/solver.worker.ts` |
+| MoveTranslator | `src/core/translator.ts` |
+| Verificación / recuperación | `src/core/recovery.ts` |
+| ColorRecognition | `src/vision/color.ts` |
+| CaptureFlow (cámara) | `src/ui/Camera.tsx`, pasos en `src/ui/session.ts` |
+| CubeRenderer | `src/render/CubeView.tsx` (Three.js) |
+| ProgressManager | `src/ui/session.ts` |
+| InstructionLayer (texto, voz, flechas) | `src/App.tsx`, `src/ui/speech.ts` |
+
+El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro se *calculan* rotando las posiciones 3D, no se escriben a mano. Las frases ("hacia arriba", "hacia la izquierda"...) también se derivan del motor.
+
+## Dependencias añadidas
+
+- `react`, `react-dom`: interfaz
+- `three`: cubo 3D
+- `cubejs`: solver Kociemba, MIT
+- Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
+
+## Pruebas automáticas (32, todas pasan)
+
+- **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
+- **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.
+- **Validador**: cubo resuelto y mezclado, casillas vacías, color de más, centros incoherentes, esquina girada, arista volteada, paridad ilegal y pieza imposible.
+- **Solver**: cubo resuelto; 10 mezclas de 1 a 40 giros, todas verificadas y de 22 movimientos o menos; un cubo imposible se rechaza.
+- **Traductor**: dirección en pantalla de los 12 cuartos de vuelta, partición de medias vueltas, ninguna notación en las frases, y seguir todas las instrucciones resuelve el cubo.
+- **Recuperación**: giro correcto, omitido, al revés, capa equivocada, capa de atrás comprobada por arriba, y estado irreconocible.
+- **Color**: clasificación con sombra y brillo, calibración con luz cálida, nombres distintos para los 6 centros y orden del muestreo 3×3.
+
+**Comprobado a mano en el navegador** (vista móvil): un cubo mezclado introducido como estado guardado pasó por confirmación, solver en worker, sujeción, cada paso con su animación y su comprobación, "Lo giré al revés" y celebración final; el estado final quedó resuelto. También se comprobaron el aviso de cámara no disponible y el modo de pintar a mano.
+
+## Limitaciones reales (qué está automatizado y qué no)
+
+- **No hay detección automática de la cuadrícula ni corrección de perspectiva.** Una guía 3×3 fija indica dónde poner la cara y se mide el centro de cada casilla. Si la cara está inclinada o mal encuadrada, se puede leer mal una casilla; para eso están la vista previa, la corrección manual y el validador. No se usa OpenCV.js (unos 8 MB) en este MVP.
+- **La clasificación de color** se calibra con los 6 centros fotografiados (CIELAB). Rojo/naranja y blanco/amarillo con mala luz son los fallos más probables.
+- **La cámara no se ha probado con un cubo real.** El panel de pruebas bloquea la cámara. Las pruebas de color usan colores sintéticos, así que falta probarla en móvil y tableta con reflejos, sombras y luz de interior y exterior (sección 9 del ticket).
+- **Orden didáctico**: la app enseña la solución óptima de Kociemba (unos 20 giros, 25 pasos tras partir medias vueltas), agrupada en "misiones". **No** sigue el método por capas (cruz, primera capa...). Se eligió así porque la solución es corta y verificable. Las misiones no corresponden a cruz, capas, etc.
+- **La comprobación con cámara** mira una sola cara. Si dos giros posibles dejan esa cara igual, se pide repetir la foto o volver a escanear. Si la cara esperada coincide con la de antes del giro, no se puede distinguir.
+- **La comprobación guiada** ("¿Se ve así?") se fía de la respuesta del niño. La verificación real es la opción con cámara.
+- **Voz**: se usa la síntesis del navegador; la calidad depende del dispositivo. No hay audio pregrabado.
+- **PWA**: el service worker guarda en caché los archivos de la app tras la primera visita. El icono es un SVG; algunos Android antiguos piden PNG.
+- **No hay mano 3D modelada**: es un emoji 👆 que gira con la capa.
