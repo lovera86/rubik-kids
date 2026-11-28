@@ -195,3 +195,120 @@ button.sticker:active { transform: scale(0.94); }
 .scramble-moves { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; word-spacing: 6px; color: #ea580c; }
 .learn-btn { background: #e0f2fe; color: #075985; }
 .nav-actions { display: flex; gap: 8px; }
+
+/* =====================================================================
+   TEMA "ESPACIO Y ESTRELLAS": cielo de noche, estrellas que titilan,
+   tarjetas de cristal y botones con brillo de neón suave.
+   ===================================================================== */
+:root {
+  --bg: #0b1030;
+  --ink: #f1f3ff;
+  --muted: #b3bbe6;
+  --primary: #ff7a18;
+  --primary-ink: #ffffff;
+  --accent: #ff4fd8;
+  --card: rgba(255, 255, 255, 0.08);
+  --card-solid: #182150;
+  --line: rgba(190, 205, 255, 0.18);
+  --ok: #2dd4bf;
+  --warn-bg: rgba(255, 79, 120, 0.16);
+  --warn-ink: #ffd1dc;
+  --glow: 0 0 18px rgba(130, 160, 255, 0.35);
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(126, 87, 255, 0.35) 0, transparent 45%),
+    radial-gradient(ellipse at 90% 35%, rgba(255, 79, 216, 0.22) 0, transparent 40%),
+    radial-gradient(ellipse at 40% 100%, rgba(45, 212, 191, 0.18) 0, transparent 50%),
+    linear-gradient(180deg, #070a1f 0%, #0f1640 55%, #1a1450 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+/* Dos capas de estrellas (puntos con degradados) que titilan a distinto ritmo */
+body::before, body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-repeat: repeat;
+}
+body::before {
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 140px 80px, #dbe4ff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 90px 160px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 200px 210px, #cfd8ff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 260px 40px, #fff 50%, transparent 51%);
+  background-size: 300px 260px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+body::after {
+  background-image:
+    radial-gradient(2.2px 2.2px at 60px 110px, #fff6c9 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 330px 60px, #fff 50%, transparent 51%),
+    radial-gradient(1.7px 1.7px at 230px 300px, #e0e7ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 380px 220px, #fff 50%, transparent 51%);
+  background-size: 420px 380px;
+  animation: twinkle 6s ease-in-out 1.5s infinite alternate-reverse;
+}
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+#root { position: relative; z-index: 1; }
+
+.brand { background: linear-gradient(90deg, #ffd166, #ff7ad9 60%, #8ab4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 { background: linear-gradient(90deg, #fff 0%, #ffd9f5 50%, #c7d6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 14px rgba(255, 140, 230, 0.35)); }
+h2, h3 { color: #fff; }
+
+/* Cristal: tarjetas y botones */
+.icon-btn, .btn, .settings, .scan-top, .phrase, .hold-big > div, .hold-badge, .move-card, .timer-stats > div, .timer-list li, .scramble, .note {
+  background: var(--card); border: 1px solid var(--line); color: var(--ink);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.icon-btn { box-shadow: var(--glow); }
+.btn { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), var(--glow); }
+.btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+.btn.primary {
+  background: linear-gradient(180deg, #ffa53a 0%, #ff6a1f 55%, #ff3d81 130%); border: 0;
+  box-shadow: 0 5px 0 #a3360f, 0 0 26px rgba(255, 110, 60, 0.55);
+}
+.btn.help { background: rgba(129, 140, 248, 0.18); color: #dfe3ff; }
+.btn.link { background: none; border: 0; color: var(--muted); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn.chosen { background: rgba(255, 122, 24, 0.18); outline: 3px solid #ff9a3c; box-shadow: 0 0 20px rgba(255, 140, 60, 0.5); }
+.learn-btn { background: rgba(56, 189, 248, 0.16); color: #d6f1ff; }
+.small, .hint { color: var(--muted); }
+.note { background: rgba(99, 132, 255, 0.14); }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: rgba(255, 120, 150, 0.35); }
+.note.ok { background: rgba(45, 212, 191, 0.14); color: #c9fff4; border-color: rgba(45, 212, 191, 0.35); }
+
+/* El cubo flota sobre un halo */
+.cube-view { background: radial-gradient(circle at 50% 52%, rgba(140, 160, 255, 0.28) 0, rgba(140, 160, 255, 0.08) 38%, transparent 62%); border-radius: 50%; }
+
+/* Progreso: puntos y estrellas */
+.dot { background: rgba(255, 255, 255, 0.1); color: var(--muted); border: 1px solid var(--line); }
+.dot.now { background: var(--primary); color: #fff; box-shadow: 0 0 16px rgba(255, 122, 24, 0.7); border: 0; }
+.dot.done { background: var(--ok); color: #06211d; box-shadow: 0 0 12px rgba(45, 212, 191, 0.5); border: 0; }
+.stars { color: rgba(255, 255, 255, 0.18); }
+.star.on, .star.now { color: #ffd60a; text-shadow: 0 0 10px rgba(255, 214, 10, 0.8); }
+.mini-dots span { background: rgba(255, 255, 255, 0.18); }
+
+/* Cuadrículas de colores: marco con brillo */
+.face-grid, .net-face { border: 1px solid var(--line); box-shadow: 0 0 18px rgba(130, 160, 255, 0.25); }
+
+/* Ventanas */
+.modal { background: rgba(3, 6, 25, 0.75); }
+.modal-card { background: linear-gradient(180deg, #1c2560, #131a46); border: 1px solid var(--line); box-shadow: 0 0 40px rgba(120, 140, 255, 0.35); color: var(--ink); }
+.swatch.on { border-color: #fff; box-shadow: 0 0 16px rgba(255, 255, 255, 0.6); }
+.spinner { border-color: rgba(255, 255, 255, 0.15); border-top-color: var(--primary); box-shadow: 0 0 18px rgba(255, 122, 24, 0.4); }
+
+/* Nivel 3 */
+.move-letter, .letter-row b, .scramble-moves { color: #ffb347; text-shadow: 0 0 14px rgba(255, 150, 60, 0.7); }
+.letter-row small, .timer-stats small, .timer-list small { color: var(--muted); }
+
+/* Nivel 4 */
+.timer.running { background: radial-gradient(circle at 50% 40%, #1e2a78 0, #070a1f 70%); }
+.timer-big { text-shadow: 0 0 24px rgba(140, 170, 255, 0.6); }
+.timer-go { background: radial-gradient(circle at 35% 30%, #6ef7c8, #10b981 60%, #047857); box-shadow: 0 8px 0 #065f46, 0 0 40px rgba(16, 185, 129, 0.6); border: 0; }
+.timer-result.record .timer-big, .record-badge { color: #ffd60a; }
+.timer-list li.best { background: rgba(255, 214, 10, 0.16); border-color: rgba(255, 214, 10, 0.4); }
+
+/* Confeti más brillante sobre fondo oscuro */
+.confetti i { box-shadow: 0 0 6px currentColor; }
+
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }

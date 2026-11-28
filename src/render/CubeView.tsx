@@ -89,6 +89,8 @@ export default function CubeView(props: CubeViewProps) {
     const scene = new THREE.Scene();
     scene.add(new THREE.AmbientLight('#ffffff', 1.6));
     const dl = new THREE.DirectionalLight('#ffffff', 1.6); dl.position.set(4, 8, 6); scene.add(dl);
+    // Luz azulada de contorno: separa el cuerpo oscuro del cubo del cielo de noche.
+    const rim = new THREE.DirectionalLight('#9db4ff', 1.2); rim.position.set(-6, 3, -5); scene.add(rim);
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     const root = new THREE.Group(); scene.add(root);
     const pivot = new THREE.Group(); root.add(pivot);

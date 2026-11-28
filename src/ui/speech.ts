@@ -45,12 +45,19 @@ if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); 
  * Hay una sola voz: la grabada. La del dispositivo solo es el respaldo y se elige sola. */
 let clips: Set<string> | null = null;
 let clipVoice = '';
+/** true mientras se descarga la lista de audios: entonces se ESPERA en vez de hablar con la voz del móvil. */
+let clipsLoading = false;
+let afterLoad: (() => void) | null = null;
 const player = typeof Audio !== 'undefined' ? new Audio() : null;
 if (player && typeof fetch !== 'undefined') {
   player.preload = 'auto';
-  fetch('voz/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
+  clipsLoading = true;
+  fetch('voz/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => {
     if (m && Array.isArray(m.ids)) { clips = new Set(m.ids); clipVoice = String(m.voice ?? ''); }
-  }).catch(() => { /* sin audios: se usa la voz del dispositivo */ });
+  }).catch(() => { /* sin audios: se usa la voz del dispositivo */ }).finally(() => {
+    clipsLoading = false;
+    const f = afterLoad; afterLoad = null; f?.();
+  });
 }
 export const recordedVoiceAvailable = () => !!clips;
 const clipFor = (text: string, _a?: AudioSettings) => (clips?.has(phraseId(text)) ? `voz/${phraseId(text)}.mp3` : null);
@@ -87,7 +94,8 @@ function unlockAudio() {
   const p = pendingClip; pendingClip = null;
   if (p) { playClip(p.url, p.volume); return; }
   player.src = SILENT;
-  player.play()?.catch(() => { audioUnlocked = false; });
+  // Si este silencio se interrumpe porque empieza una frase (AbortError), el reproductor sigue desbloqueado.
+  player.play()?.catch((err: DOMException) => { if (err?.name === 'NotAllowedError') audioUnlocked = false; });
 }
 
 let unlocked = false;
@@ -148,6 +156,8 @@ if ((synth || player) && typeof window !== 'undefined') {
 
 export function speak(text: string, a: AudioSettings, force = false) {
   if (!a.enabled && !force) return;
+  // Aún no se sabe qué frases están grabadas: se espera (lo último que se pida) para no usar la voz robótica.
+  if (clipsLoading) { afterLoad = () => speak(text, a, force); return; }
   const clip = clipFor(text, a);
   if (clip) {
     pending = null;
