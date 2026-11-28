@@ -72,7 +72,7 @@ h3 { margin: 0 0 10px; }
 .say { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 
 .camera { display: flex; flex-direction: column; gap: 10px; }
-.camera-box { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: #111; max-height: 56vh; align-self: center; }
+.camera-box { position: relative; width: min(100%, 56vh); aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: #111; align-self: center; }
 .camera-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .camera-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.2rem; }
 .guide { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); border: 4px solid #fff; border-radius: 14px; box-shadow: 0 0 0 9999px #00000055; }
@@ -139,3 +139,18 @@ button.sticker:active { transform: scale(0.94); }
 @media (min-width: 700px) {
   .cube-view.small { width: 190px; }
 }
+
+/* Escaneo por vídeo */
+.stable-bar { position: absolute; left: 0; bottom: 0; height: 10px; background: #22c55e; transition: width 0.14s linear; }
+.camera-box.flash::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0.6; animation: flashout 0.35s ease-out forwards; }
+@keyframes flashout { to { opacity: 0; } }
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.thumb { position: relative; }
+.thumb .face-grid.sm { width: 74px; padding: 4px; gap: 3px; border-radius: 10px; }
+.thumb .sticker.sm { font-size: 0.6rem; border-radius: 4px; }
+.icon-btn.tiny { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; font-size: 0.9rem; }
+.btn.chosen { outline: 4px solid var(--primary); background: #fff3e0; }
+.neutral-pick { display: flex; flex-direction: column; gap: 8px; width: min(100%, 420px); }
+
+/* Cubos con negro: la rejilla se aclara para que las pegatinas negras se vean */
+:root[data-neutral='black'] .face-grid, :root[data-neutral='black'] .net-face { background: #c9ccd6; }

@@ -15,6 +15,24 @@ export const COLOR_SYMBOL: Record<ColorName, string> = {
   white: '○', yellow: '☀', red: '♥', orange: '◆', blue: '★', green: '▲',
 };
 
+/**
+ * Cara "neutra" (la opuesta al amarillo): en la mayoría de cubos es blanca, en algunos es NEGRA.
+ * Internamente siempre se llama 'white'; aquí cambian su color en pantalla, su nombre y su símbolo.
+ */
+export type Neutral = 'white' | 'black';
+let neutral: Neutral = 'white';
+export const getNeutral = () => neutral;
+export function setNeutral(n: Neutral) {
+  neutral = n;
+  DISPLAY_HEX.white = n === 'black' ? '#202024' : '#f8f8f4';
+  COLOR_ES.white = n === 'black' ? 'negro' : 'blanco';
+  COLOR_SYMBOL.white = n === 'black' ? '●' : '○';
+}
+/** Tinta oscura sobre pegatinas claras. */
+export const inkDark = (c: ColorName | null) => !c || c === 'yellow' || (c === 'white' && neutral === 'white');
+/** Cuerpo del cubo en 3D: oscuro normalmente, claro si las pegatinas son negras (para que se vean). */
+export const bodyHex = () => (neutral === 'black' ? '#d9dbe2' : '#1c1d26');
+
 /** Estado escaneado: 54 colores en el orden de facelets de geometry.ts (null = sin rellenar). */
 export type ColorState = (ColorName | null)[];
 

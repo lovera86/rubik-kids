@@ -2,15 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import CubeView from './render/CubeView';
 import Camera from './ui/Camera';
 import { ColorPicker, FaceGrid, Net, Palette, SpeakButton, Sticker } from './ui/widgets';
-import { COLOR_ES, ColorName, centersOf, faceStringToColors } from './core/colors';
+import { COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
 import { FACES, Face } from './core/geometry';
 import { SOLVED, applyMovesStr, invertMove, isSolvedStr } from './core/moves';
 import { validateColors } from './core/validator';
 import { Instruction, missionCount, translateSolution } from './core/translator';
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
-import { Lab, RGB, classify, rgbToLab } from './vision/color';
-import { recognizeCube } from './vision/recognize';
-import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadSession, newSession, saveSession } from './ui/session';
+import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
+import { assembleCube, isSameCenter } from './vision/videoScan';
+import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
 
@@ -26,17 +26,15 @@ function refsFrom(s: Session): Partial<Record<ColorName, Lab>> {
   return refs;
 }
 
-/** Tras las 6 fotos: reconocimiento del cubo entero (esquema real de colores, 9 de cada, reparación). */
-function finalizeCameraScan(s: Session): Session {
-  return { ...s, colors: recognizeCube(s.raw, s.colors, s.fixed) };
-}
-
 export default function App() {
   const [s, setS] = useState<Session>(() => newSession());
   const [saved] = useState(() => loadSession());
   const [audio, setAudio] = useState<AudioSettings>(loadAudio);
   const [showSettings, setShowSettings] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
+  const [neutral, setNeutralState] = useState<Neutral>(() => { const n = loadNeutral(); applyNeutral(n); return n; });
+  const setNeutral = (n: Neutral) => { applyNeutral(n); saveNeutral(n); setNeutralState(n); };
+  useEffect(() => { document.documentElement.dataset.neutral = neutral; }, [neutral]);
 
   useEffect(() => { warmUpSolver(); }, []);
   useEffect(() => { if (s.phase !== 'welcome') saveSession(s); }, [s]);
@@ -64,12 +62,16 @@ export default function App() {
           </label>
           <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>🔊 Probar la voz</button>
           {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
-          <p className="small">Las fotos se analizan en este dispositivo y no se guardan ni se envían. Solo se guarda el progreso aquí, sin cuenta.</p>
+          <div className="row">
+            <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Cubo con blanco</button>
+            <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Cubo con negro</button>
+          </div>
+          <p className="small">El vídeo de la cámara se analiza en este dispositivo y no se graba, no se guarda ni se envía. Solo se guarda el progreso aquí, sin cuenta.</p>
           <button className="btn" onClick={() => { clearSession(); setS(newSession()); setShowSettings(false); }}>Empezar de cero</button>
         </div>
       )}
       <main>
-        <Screen s={s} setS={setS} update={update} say={say} saved={saved} />
+        <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} />
       </main>
     </div>
   );
@@ -78,13 +80,14 @@ export default function App() {
 interface ScreenProps {
   s: Session; setS: React.Dispatch<React.SetStateAction<Session>>; update: (p: Partial<Session>) => void;
   say: (t: string, force?: boolean) => void; saved: Session | null;
+  neutral: Neutral; setNeutral: (n: Neutral) => void;
 }
 
 function Screen(p: ScreenProps) {
   switch (p.s.phase) {
     case 'welcome': return <Welcome {...p} />;
     case 'scan-intro': return <ScanIntro {...p} />;
-    case 'scan': return <Scan {...p} />;
+    case 'scan': return p.s.mode === 'manual' ? <Scan {...p} /> : <VideoScan {...p} />;
     case 'review': return <Review {...p} />;
     case 'solving': return <Solving {...p} />;
     case 'hold': return <Hold {...p} />;
@@ -113,61 +116,119 @@ function Welcome({ update, say, saved, setS }: ScreenProps) {
   );
 }
 
-/* ---------------- Permiso de cámara explicado ---------------- */
-function ScanIntro({ s, update, say }: ScreenProps) {
-  const text = 'Primero voy a mirar tu cubo. Le haremos una foto a cada una de sus 6 caras.';
+/* ---------------- Permiso de cámara explicado + color del cubo ---------------- */
+function ScanIntro({ s, update, say, neutral, setNeutral }: ScreenProps) {
+  const text = 'Primero voy a mirar tu cubo. Enséñale a la cámara sus 6 caras, una a una.';
   useEffect(() => { say(text); }, []);
-  const start = (mode: 'camera' | 'manual') =>
-    update({ mode, phase: 'scan', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null), fixed: Array(54).fill(false), centerLab: null });
+  const start = (mode: 'video' | 'manual') =>
+    update({ mode, phase: 'scan', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null), fixed: Array(54).fill(false), centerLab: null, scanNote: null });
   return (
     <section className="screen center">
       <h2>{s.rescan ? 'Vamos a mirar tu cubo otra vez' : 'Vamos a mirar tu cubo'}</h2>
       <p className="lead">{text}</p>
-      <div className="note">📷 Usaremos la cámara solo para ver los colores. Las fotos se miran aquí y <b>no se guardan ni se envían</b>.</div>
-      <button className="btn huge primary" onClick={() => start('camera')}>📷 Usar la cámara</button>
+      <div className="neutral-pick">
+        <p className="small">Tu cubo tiene, además de amarillo, rojo, naranja, azul y verde…</p>
+        <div className="row">
+          <button className={`btn big ${neutral === 'white' ? 'chosen' : ''}`} aria-pressed={neutral === 'white'} onClick={() => setNeutral('white')}>⬜ Blanco</button>
+          <button className={`btn big ${neutral === 'black' ? 'chosen' : ''}`} aria-pressed={neutral === 'black'} onClick={() => setNeutral('black')}>⬛ Negro</button>
+        </div>
+      </div>
+      <div className="note">🎥 Usaremos la cámara solo para ver los colores. El vídeo se mira aquí y <b>no se graba, no se guarda ni se envía</b>.</div>
+      <button className="btn huge primary" onClick={() => start('video')}>🎥 Usar la cámara</button>
       <button className="btn big" onClick={() => start('manual')}>🖍️ Pintar los colores a mano</button>
     </section>
   );
 }
 
-/* ---------------- 3.2 Escaneo guiado ---------------- */
+/* ---------------- 3.2 Escaneo por vídeo: caras en cualquier orden y giro ---------------- */
+function VideoScan({ update, say }: ScreenProps) {
+  const [caps, setCaps] = useState<RGB[][]>([]);
+  const [camError, setCamError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const intro = 'Enseña una cara del cubo a la cámara y quédate quieto hasta que oigas ¡Bien! Luego enseña otra. Da igual el orden.';
+  useEffect(() => { say(intro); }, []);
+
+  function onStable(rgbs: RGB[]) {
+    if (busy) return;
+    if (caps.some((c) => isSameCenter(c[4], rgbs[4]))) {
+      setMsg('Esa cara ya la tengo. ¡Enséñame otra!'); say('Esa cara ya la tengo. Enséñame otra.');
+      return;
+    }
+    const next = [...caps, rgbs];
+    setCaps(next); setMsg(null);
+    if (next.length < 6) { say(`¡Bien! Llevamos ${next.length}. Ahora otra cara.`); return; }
+    setBusy(true); say('¡Ya tengo las seis! Voy a juntarlas.');
+    setTimeout(() => {
+      const r = assembleCube(next);
+      update({
+        phase: 'review', colors: r.colors, raw: r.raw, centerLab: r.centerLab, fixed: Array(54).fill(false),
+        scanNote: r.valid ? (r.ambiguous ? 'Compara bien el dibujo con tu cubo antes de seguir.' : null) : 'No he podido leer bien todos los colores.',
+      });
+    }, 50);
+  }
+
+  const thumbs = caps.map((c) => c.map((x) => classify(rgbToLab(x), {})));
+  return (
+    <section className="screen">
+      <div className="steps-dots" aria-label={`${caps.length} caras de 6`}>
+        {Array.from({ length: 6 }, (_, i) => <span key={i} className={`dot ${i < caps.length ? 'done' : i === caps.length ? 'now' : ''}`}>{i < caps.length ? '✓' : i + 1}</span>)}
+      </div>
+      <div className="scan-top">
+        <CubeView colors={SOLVED_COLORS} spin view="front" className="cube-view small" />
+        <div className="say">
+          <p className="lead">{intro}</p>
+          <SpeakButton onClick={() => say(intro, true)} />
+        </div>
+      </div>
+      {!camError && <Camera refs={{}} onStable={onStable} onError={setCamError} active={!busy} />}
+      {camError && (
+        <div className="note warn">
+          {camError}
+          <button className="btn big primary" onClick={() => update({ mode: 'manual', scanStep: 0 })}>🖍️ Pintar a mano</button>
+        </div>
+      )}
+      {msg && <div className="note warn">{msg}</div>}
+      {caps.length > 0 && (
+        <div className="thumbs">
+          {thumbs.map((t, i) => (
+            <div key={i} className="thumb">
+              <FaceGrid colors={t} size="sm" />
+              <button className="icon-btn tiny" aria-label={`Quitar la cara ${i + 1}`} onClick={() => setCaps(caps.filter((_, k) => k !== i))}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button className="btn link" onClick={() => update({ mode: 'manual', scanStep: 0 })}>🖍️ Prefiero pintar los colores a mano</button>
+    </section>
+  );
+}
+
+/* ---------------- Escaneo a mano (sin cámara), guiado cara a cara ---------------- */
 function Scan({ s, setS, update, say }: ScreenProps) {
   const base = SCAN_STEPS[s.scanStep];
-  const step = s.mode === 'manual' ? { ...base, say: base.say.replace(/(mirando )?(hacia|a) la cámara/g, (_m, g) => `${g ?? ''}hacia ti`) } : base;
-  const [preview, setPreview] = useState<{ colors: ColorName[]; rgbs: RGB[] } | null>(null);
+  const step = { ...base, say: base.say.replace(/(mirando )?(hacia|a) la cámara/g, (_m, g) => `${g ?? ''}hacia ti`) };
   const [manual, setManual] = useState<(ColorName | null)[]>(Array(9).fill(null));
   const [brush, setBrush] = useState<ColorName | null>(null);
   const [pick, setPick] = useState<number | null>(null);
-  const [camError, setCamError] = useState<string | null>(null);
-  const refs = useMemo(() => refsFrom(s), [s.centerLab, s.colors]);
 
-  useEffect(() => { setPreview(null); setManual(Array(9).fill(null)); say(step.say); }, [s.scanStep, s.mode]);
+  useEffect(() => { setManual(Array(9).fill(null)); say(step.say); }, [s.scanStep]);
 
   const faceIdx = FACES.indexOf(step.face) * 9;
   const repeatedCenter = (c: ColorName | null) =>
     !!c && SCAN_STEPS.slice(0, s.scanStep).some((st) => s.colors[FACES.indexOf(st.face) * 9 + 4] === c);
 
-  function accept(colors: (ColorName | null)[], rgbs: (RGB | null)[]) {
+  function accept(colors: (ColorName | null)[]) {
     setS((o) => {
-      const next = { ...o, colors: o.colors.slice(), raw: o.raw.slice(), fixed: o.fixed.slice(), centerLab: { ...(o.centerLab ?? {}) } };
-      for (let k = 0; k < 9; k++) {
-        next.colors[faceIdx + k] = colors[k];
-        next.raw[faceIdx + k] = rgbs[k];
-        next.fixed[faceIdx + k] = o.mode === 'manual' || (preview ? preview.colors[k] !== colors[k] : false);
-      }
-      if (rgbs[4]) next.centerLab[step.face] = rgbToLab(rgbs[4]);
+      const next = { ...o, colors: o.colors.slice(), fixed: o.fixed.slice() };
+      for (let k = 0; k < 9; k++) { next.colors[faceIdx + k] = colors[k]; next.fixed[faceIdx + k] = true; }
       if (o.scanStep < 5) return { ...next, scanStep: o.scanStep + 1 };
-      const fin = o.mode === 'camera' ? finalizeCameraScan(next) : next;
-      return { ...fin, phase: 'review' };
+      return { ...next, phase: 'review', scanNote: null };
     });
   }
 
   const shown = s.colors.map((c, i) => (Math.floor(i / 9) === FACES.indexOf(step.face) ? null : c));
-  const current = preview ? preview.colors : manual;
-  const editColors = (i: number, c: ColorName) => {
-    if (preview) setPreview({ ...preview, colors: preview.colors.map((x, k) => (k === i ? c : x)) });
-    else setManual(manual.map((x, k) => (k === i ? c : x)));
-  };
+  const editColors = (i: number, c: ColorName) => setManual(manual.map((x, k) => (k === i ? c : x)));
 
   return (
     <section className="screen">
@@ -179,41 +240,22 @@ function Scan({ s, setS, update, say }: ScreenProps) {
         <div className="say">
           <p className="lead">{step.say}</p>
           <SpeakButton onClick={() => say(step.say, true)} />
-          {s.scanStep > 0 && <p className="small">La cara que brilla en el dibujo es la que tiene que mirar {s.mode === 'camera' ? 'a la cámara' : 'hacia ti'}.</p>}
+          {s.scanStep > 0 && <p className="small">La cara que brilla en el dibujo es la que tiene que mirar hacia ti.</p>}
         </div>
       </div>
-
-      {s.mode === 'camera' && !preview && !camError && (
-        <Camera refs={refs} onError={(m) => setCamError(m)} onCapture={(rgbs) => setPreview({ rgbs, colors: rgbs.map((x) => classify(rgbToLab(x), refs)) })} />
-      )}
-      {s.mode === 'camera' && camError && !preview && (
-        <div className="note warn">
-          {camError}
-          <button className="btn big primary" onClick={() => update({ mode: 'manual' })}>🖍️ Pintar a mano</button>
-        </div>
-      )}
-
-      {(preview || s.mode === 'manual') && (
-        <div className="preview">
-          <p className="lead">{preview ? '¿Se ven así los colores? Toca una casilla para cambiarla.' : 'Elige un color y toca las casillas para pintarlas como tu cubo.'}</p>
-          {!preview && <Palette value={brush} onPick={setBrush} />}
-          <FaceGrid colors={current} onTap={(i) => (preview || !brush ? setPick(i) : editColors(i, brush))} />
-          {repeatedCenter(current[4]) && (
-            <div className="note warn">El centro {COLOR_ES[current[4]!]} ya salió en otra cara. ¿Seguro que has girado el cubo como en el dibujo?</div>
-          )}
-          <div className="row">
-            {preview && <button className="btn big" onClick={() => setPreview(null)}>🔁 Repetir foto</button>}
-            <button className="btn big primary" disabled={current.some((c) => !c)}
-              onClick={() => accept(current, preview ? preview.rgbs : Array(9).fill(null))}>
-              {s.scanStep < 5 ? '¡Está bien! Siguiente' : '¡Está bien! Terminar'}
-            </button>
-          </div>
-        </div>
-      )}
-      {s.scanStep > 0 && !preview && (
-        <button className="btn link" onClick={() => update({ scanStep: s.scanStep - 1 })}>← Volver a la cara anterior</button>
-      )}
-      {pick !== null && <ColorPicker current={current[pick]} onPick={(c) => editColors(pick, c)} onClose={() => setPick(null)} />}
+      <div className="preview">
+        <p className="lead">Elige un color y toca las casillas para pintarlas como tu cubo.</p>
+        <Palette value={brush} onPick={setBrush} />
+        <FaceGrid colors={manual} onTap={(i) => (!brush ? setPick(i) : editColors(i, brush))} />
+        {repeatedCenter(manual[4]) && (
+          <div className="note warn">El centro {COLOR_ES[manual[4]!]} ya salió en otra cara. ¿Seguro que has girado el cubo como en el dibujo?</div>
+        )}
+        <button className="btn big primary" disabled={manual.some((c) => !c)} onClick={() => accept(manual)}>
+          {s.scanStep < 5 ? '¡Está bien! Siguiente' : '¡Está bien! Terminar'}
+        </button>
+      </div>
+      {s.scanStep > 0 && <button className="btn link" onClick={() => update({ scanStep: s.scanStep - 1 })}>← Volver a la cara anterior</button>}
+      {pick !== null && <ColorPicker current={manual[pick]} onPick={(c) => editColors(pick, c)} onClose={() => setPick(null)} />}
     </section>
   );
 }
@@ -237,6 +279,7 @@ function Review({ s, setS, update, say }: ScreenProps) {
       <h2>{v.ok ? '¿Es este tu cubo?' : 'Vamos a revisar los colores'}</h2>
       <CubeView colors={colors} orbit pulseFacelets={bad} view="teach" className="cube-view medium" />
       <p className="small center-text">👆 Mueve el cubo con el dedo para verlo por todos lados.</p>
+      {s.scanNote && v.ok && <div className="note">{s.scanNote}</div>}
       {!v.ok && (
         <div className="note warn">
           {v.errors.map((e, i) => <p key={i}>{e.message}</p>)}
@@ -414,7 +457,7 @@ function Check({ s, update, say }: ScreenProps) {
       {!cam && <FaceGrid colors={expColors} size="lg" />}
       {cam && (<>
         <p className="lead">{face === 'F' ? 'Pon la cara que te mira delante de la cámara, con el centro de arriba hacia arriba.' : 'Pon la cara de arriba mirando a la cámara (la cara que te miraba queda abajo).'}</p>
-        <Camera refs={refs} label="COMPROBAR" onCapture={onPhoto} onError={(m) => { setCam(false); setMsg(m); }} />
+        <Camera refs={refs} onStable={onPhoto} onError={(m) => { setCam(false); setMsg(m); }} />
       </>)}
       {msg && <div className="note warn">{msg}</div>}
       {!cam && (

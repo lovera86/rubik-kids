@@ -17,10 +17,9 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 ## Qué hace (flujo completo conectado)
 
 1. **Inicio**: botón EMPEZAR y "Seguir donde lo dejé". No pide cuenta.
-2. **Escaneo guiado de 6 caras**. Un cubo 3D de referencia anima el giro del cubo entero y hace brillar la cara que toca. Por cada cara:
-   - con cámara: guía 3×3, colores en vivo, foto, vista previa y corrección tocando la casilla;
-   - sin cámara: se pintan los colores a mano.
-   Avisa si un centro se repite.
+2. **Escaneo por vídeo**: la cámara mira continuamente. El niño enseña las 6 caras **en cualquier orden y girándolas como quiera**; cuando una cara se queda quieta ~1 s se captura sola (mediana de varios fotogramas), suena "¡Bien!" y aparece su miniatura (se puede quitar con ✕). Con las 6, `src/vision/videoScan.ts` reconstruye el cubo: el centro dice qué cara es (esquema estándar), se reparten 9 casillas por color, se prueban los 4⁶ giros posibles de las caras y se elige el único que forma un cubo válido. Sin cámara: se pintan los colores a mano, cara a cara, con guía 3D.
+   - **Cubos con negro en lugar de blanco**: se elige "⬜ Blanco / ⬛ Negro" al empezar (o en ⚙️). Cambia el reconocimiento, los nombres y el 3D (el cuerpo del cubo se aclara para que se vea el negro).
+   - **Rojo y naranja**: sus centros nunca se cruzan (su posición la fija el esquema del cubo) y las casillas se comparan por tono.
 3. **Validación** (`src/core/validator.ts`): 54 casillas, 6 centros distintos, 9 de cada color, piezas que existen, sin duplicados, orientación de esquinas y aristas, y paridad. Las casillas sospechosas parpadean y el cubo no se da por válido si falla algo.
 4. **Confirmación**: cubo 3D que se gira con el dedo, más el desarrollo plano editable.
 5. **Solver**: Kociemba de dos fases (librería `cubejs`) en un Web Worker. La solución **se verifica con nuestro propio motor** antes de enseñarla. Si el estado es imposible o no se puede verificar, pide revisar las fotos y no inventa pasos.
@@ -61,7 +60,7 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - `cubejs`: solver Kociemba, MIT
 - Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
 
-## Pruebas automáticas (32, todas pasan)
+## Pruebas automáticas (41, todas pasan)
 
 - **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
 - **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.
@@ -69,12 +68,15 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - **Solver**: cubo resuelto; 10 mezclas de 1 a 40 giros, todas verificadas y de 22 movimientos o menos; un cubo imposible se rechaza.
 - **Traductor**: dirección en pantalla de los 12 cuartos de vuelta, partición de medias vueltas, ninguna notación en las frases, y seguir todas las instrucciones resuelve el cubo.
 - **Recuperación**: giro correcto, omitido, al revés, capa equivocada, capa de atrás comprobada por arriba, y estado irreconocible.
+- **Vídeo**: caras en cualquier orden y giro con luz cálida, cubo negro, sin falsos avisos de ambigüedad; centros rojo/naranja que no se cruzan; reparto 9 por color.
 - **Color**: clasificación con sombra y brillo, calibración con luz cálida, nombres distintos para los 6 centros y orden del muestreo 3×3.
 
 **Comprobado a mano en el navegador** (vista móvil): un cubo mezclado introducido como estado guardado pasó por confirmación, solver en worker, sujeción, cada paso con su animación y su comprobación, "Lo giré al revés" y celebración final; el estado final quedó resuelto. También se comprobaron el aviso de cámara no disponible y el modo de pintar a mano.
 
 ## Limitaciones reales (qué está automatizado y qué no)
 
+- **Escaneo por vídeo probado con una cámara simulada** (cubo dibujado en un canvas, caras en orden y giro aleatorios, cubo blanco y negro): reconoce las 54 casillas. Falta probarlo con un cubo y una cámara reales.
+- **Un fondo liso y quieto que se parezca a un color del cubo podría capturarse como cara**; por eso se ven las miniaturas y se pueden quitar.
 - **No hay detección automática de la cuadrícula ni corrección de perspectiva.** Una guía 3×3 fija indica dónde poner la cara y se mide el centro de cada casilla. Si la cara está inclinada o mal encuadrada, se puede leer mal una casilla; para eso están la vista previa, la corrección manual y el validador. No se usa OpenCV.js (unos 8 MB) en este MVP.
 - **La clasificación de color** se calibra con los 6 centros fotografiados (CIELAB). Rojo/naranja y blanco/amarillo con mala luz son los fallos más probables.
 - **La cámara no se ha probado con un cubo real.** El panel de pruebas bloquea la cámara. Las pruebas de color usan colores sintéticos, así que falta probarla en móvil y tableta con reflejos, sombras y luz de interior y exterior (sección 9 del ticket).

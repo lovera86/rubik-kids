@@ -1,4 +1,4 @@
-import { COLORS, ColorName } from '../core/colors';
+import { COLORS, ColorName, Neutral, setNeutral } from '../core/colors';
 import { FACES, FACE_NORMAL, rot90 } from '../core/geometry';
 
 /**
@@ -42,6 +42,13 @@ export const CANONICAL_RGB: Record<ColorName, RGB> = {
   white: [225, 228, 225], yellow: [215, 205, 40], red: [180, 25, 35], orange: [235, 110, 25], blue: [20, 80, 190], green: [20, 150, 70],
 };
 export const CANONICAL_LAB = Object.fromEntries(COLORS.map((c) => [c, rgbToLab(CANONICAL_RGB[c])])) as Record<ColorName, Lab>;
+
+/** Cambia el color de la cara neutra (blanca o negra) en reconocimiento y en pantalla. */
+export function applyNeutral(n: Neutral) {
+  setNeutral(n);
+  CANONICAL_RGB.white = n === 'black' ? [38, 38, 42] : [225, 228, 225];
+  CANONICAL_LAB.white = rgbToLab(CANONICAL_RGB.white);
+}
 
 export function classify(lab: Lab, refs: Partial<Record<ColorName, Lab>>): ColorName {
   let best: ColorName = 'white', bd = Infinity;

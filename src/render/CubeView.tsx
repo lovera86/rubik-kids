@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { FACELETS, FACE_NORMAL, Face, dot } from '../core/geometry';
-import { ColorName, DISPLAY_HEX } from '../core/colors';
+import { ColorName, DISPLAY_HEX, bodyHex } from '../core/colors';
 import type { Dir } from '../core/translator';
 
 /**
@@ -73,7 +73,7 @@ function makeArrow(axis: THREE.Vector3, camDir: THREE.Vector3, dir: Dir, overTop
 export default function CubeView(props: CubeViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{
-    stickers: THREE.Mesh[]; cubies: THREE.Object3D[]; root: THREE.Group; pivot: THREE.Group;
+    stickers: THREE.Mesh[]; bodyMat: THREE.MeshStandardMaterial; cubies: THREE.Object3D[]; root: THREE.Group; pivot: THREE.Group;
     camera: THREE.PerspectiveCamera; controls?: OrbitControls; arrow?: THREE.Group; hand: THREE.Sprite;
     props: CubeViewProps | null; t0: number; pausedAt: number | null; wholeT0: number;
   } | null>(null);
@@ -113,7 +113,7 @@ export default function CubeView(props: CubeViewProps) {
     const hand = new THREE.Sprite(new THREE.SpriteMaterial({ map: handTexture(), depthTest: false, transparent: true }));
     hand.scale.set(0.9, 0.9, 0.9); hand.renderOrder = 20; hand.visible = false;
 
-    api.current = { stickers, cubies: [...cubieMap.values()], root, pivot, camera, hand, props: null, t0: performance.now(), pausedAt: null, wholeT0: performance.now() };
+    api.current = { stickers, bodyMat, cubies: [...cubieMap.values()], root, pivot, camera, hand, props: null, t0: performance.now(), pausedAt: null, wholeT0: performance.now() };
 
     const resize = () => {
       const w = el.clientWidth || 300, h = el.clientHeight || 300;
@@ -195,6 +195,7 @@ export default function CubeView(props: CubeViewProps) {
     const a = api.current; if (!a) return;
     const prev = a.props; a.props = props;
     const p = props;
+    a.bodyMat.color.set(bodyHex());
     // Colores y atenuado de lo que no se mueve
     const layer = p.demo ? FACE_NORMAL[p.demo.face] : null;
     FACELETS.forEach((f, i) => {

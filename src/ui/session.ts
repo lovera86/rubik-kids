@@ -1,4 +1,4 @@
-import type { ColorName, ColorState } from '../core/colors';
+import type { ColorName, ColorState, Neutral } from '../core/colors';
 import type { Face } from '../core/geometry';
 import type { Instruction } from '../core/translator';
 import type { Lab, RGB } from '../vision/color';
@@ -8,7 +8,7 @@ export type Phase = 'welcome' | 'scan-intro' | 'scan' | 'review' | 'solving' | '
 
 export interface Session {
   phase: Phase;
-  mode: 'camera' | 'manual';
+  mode: 'video' | 'manual';
   scanStep: number;
   colors: ColorState;
   /** RGB medido de cada casilla (null si se pintó a mano). Las fotos nunca se guardan. */
@@ -24,10 +24,12 @@ export interface Session {
   totalMissions: number;
   /** Para avisar de que se repite el escaneo durante la enseñanza. */
   rescan: boolean;
+  /** Aviso del reconocimiento para la pantalla de revisión. */
+  scanNote?: string | null;
 }
 
 export const newSession = (): Session => ({
-  phase: 'welcome', mode: 'camera', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null),
+  phase: 'welcome', mode: 'video', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null),
   fixed: Array(54).fill(false), centerLab: null, centers: null, current: null, plan: [], step: 0, totalMissions: 0, rescan: false,
 });
 
@@ -57,3 +59,8 @@ export function loadSession(): Session | null {
   } catch { return null; }
 }
 export function clearSession() { try { localStorage.removeItem(KEY); } catch { /* */ } }
+
+/** Preferencia: ¿el cubo tiene blanco o negro? */
+const NKEY = 'rubik-kids-neutral';
+export function loadNeutral(): Neutral { try { return localStorage.getItem(NKEY) === 'black' ? 'black' : 'white'; } catch { return 'white'; } }
+export function saveNeutral(n: Neutral) { try { localStorage.setItem(NKEY, n); } catch { /* */ } }

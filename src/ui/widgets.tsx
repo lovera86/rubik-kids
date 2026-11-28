@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { COLORS, COLOR_ES, COLOR_SYMBOL, ColorName, ColorState, DISPLAY_HEX } from '../core/colors';
+import { COLORS, COLOR_ES, COLOR_SYMBOL, ColorName, ColorState, DISPLAY_HEX, inkDark } from '../core/colors';
 import { FACES, Face } from '../core/geometry';
 
 export function Sticker({ c, onClick, pulse, size = 'md', label }: { c: ColorName | null; onClick?: () => void; pulse?: boolean; size?: 'sm' | 'md' | 'lg'; label?: string }) {
   const style = { background: c ? DISPLAY_HEX[c] : '#d9dce3' };
   const content = c ? COLOR_SYMBOL[c] : '?';
-  const cls = `sticker ${size} ${pulse ? 'pulse' : ''} ${c === 'white' || c === 'yellow' || !c ? 'dark-ink' : ''}`;
+  const cls = `sticker ${size} ${pulse ? 'pulse' : ''} ${inkDark(c) ? 'dark-ink' : ''}`;
   return onClick
     ? <button className={cls} style={style} onClick={onClick} aria-label={label ?? (c ? COLOR_ES[c] : 'sin color')}>{content}</button>
     : <span className={cls} style={style} aria-label={label ?? (c ? COLOR_ES[c] : 'sin color')}>{content}</span>;
@@ -24,7 +24,7 @@ export function Palette({ value, onPick }: { value: ColorName | null; onPick: (c
   return (
     <div className="palette" role="radiogroup" aria-label="Colores">
       {COLORS.map((c) => (
-        <button key={c} role="radio" aria-checked={value === c} className={`swatch ${value === c ? 'on' : ''} ${c === 'white' || c === 'yellow' ? 'dark-ink' : ''}`}
+        <button key={c} role="radio" aria-checked={value === c} className={`swatch ${value === c ? 'on' : ''} ${inkDark(c) ? 'dark-ink' : ''}`}
           style={{ background: DISPLAY_HEX[c] }} onClick={() => onPick(c)}>
           <span>{COLOR_SYMBOL[c]}</span><small>{COLOR_ES[c]}</small>
         </button>

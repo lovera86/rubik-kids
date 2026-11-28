@@ -71,7 +71,15 @@ export function recognizeCube(raw: (RGB | null)[], colors: ColorState, fixed: bo
   items.forEach((i, k) => { out[i] = slots[assign[k]]; });
   if (validateColors(out).ok) return out;
 
-  // Reparación: intercambios entre las casillas más dudosas
+  return repairWithValidator(out, items, dist);
+}
+
+/**
+ * Si el cubo es imposible, prueba a intercambiar las casillas más dudosas (una o dos parejas)
+ * y se queda con el cubo válido de menor error. Si no lo encuentra, lo devuelve tal cual.
+ */
+export function repairWithValidator(out: ColorState, items: number[], dist: (i: number, c: ColorName) => number): ColorState {
+  if (validateColors(out).ok) return out;
   const margin = (i: number) => {
     const ds = COLORS.map((c) => dist(i, c)).sort((a, b) => a - b);
     return dist(i, out[i]!) - ds[0] + (ds[1] - ds[0]);
@@ -94,5 +102,5 @@ export function recognizeCube(raw: (RGB | null)[], colors: ColorState, fixed: bo
     const t = swap(swap(out, p), q);
     if (validateColors(t).ok) { best = t; bestExtra = p.extra + q.extra; }
   }
-  return best ?? out; // si no se arregla, el validador lo señalará en la pantalla de revisión
+  return best ?? out;
 }
