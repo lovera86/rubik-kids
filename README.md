@@ -7,7 +7,7 @@ App web (PWA) para que un niño de 3 a 8 años resuelva su cubo 3×3 con un solo
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 32 pruebas automáticas
+npm test           # 42 pruebas automáticas
 npm run build      # versión de producción en dist/ (instalable como PWA)
 npm run preview    # sirve dist/
 ```
@@ -17,7 +17,7 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 ## Qué hace (flujo completo conectado)
 
 1. **Inicio**: botón EMPEZAR y "Seguir donde lo dejé". No pide cuenta.
-2. **Escaneo por vídeo**: la cámara mira continuamente. El niño enseña las 6 caras **en cualquier orden y girándolas como quiera**; cuando una cara se queda quieta ~1 s se captura sola (mediana de varios fotogramas), suena "¡Bien!" y aparece su miniatura (se puede quitar con ✕). Con las 6, `src/vision/videoScan.ts` reconstruye el cubo: el centro dice qué cara es (esquema estándar), se reparten 9 casillas por color, se prueban los 4⁶ giros posibles de las caras y se elige el único que forma un cubo válido. Sin cámara: se pintan los colores a mano, cara a cara, con guía 3D.
+2. **Escaneo por vídeo**: la cámara mira continuamente. El niño enseña las 6 caras **en cualquier orden y girándolas como quiera**; basta con girar el cubo despacio delante de la cámara: cada cara que pasa ~0,4 s por la guía se guarda sola (mediana de varios fotogramas) y aparece su miniatura; las caras repetidas se ignoran comparando las 9 casillas en los 4 giros (se puede quitar con ✕). Con las 6, `src/vision/videoScan.ts` reconstruye el cubo: el centro dice qué cara es (esquema estándar), se reparten 9 casillas por color, se prueban los 4⁶ giros posibles de las caras y se elige el único que forma un cubo válido. Sin cámara: se pintan los colores a mano, cara a cara, con guía 3D.
    - **Cubos con negro en lugar de blanco**: se elige "⬜ Blanco / ⬛ Negro" al empezar (o en ⚙️). Cambia el reconocimiento, los nombres y el 3D (el cuerpo del cubo se aclara para que se vea el negro).
    - **Rojo y naranja**: sus centros nunca se cruzan (su posición la fija el esquema del cubo) y las casillas se comparan por tono.
 3. **Validación** (`src/core/validator.ts`): 54 casillas, 6 centros distintos, 9 de cada color, piezas que existen, sin duplicados, orientación de esquinas y aristas, y paridad. Las casillas sospechosas parpadean y el cubo no se da por válido si falla algo.
@@ -60,7 +60,7 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - `cubejs`: solver Kociemba, MIT
 - Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
 
-## Pruebas automáticas (41, todas pasan)
+## Pruebas automáticas (42, todas pasan)
 
 - **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
 - **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.

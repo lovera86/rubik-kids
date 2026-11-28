@@ -130,3 +130,18 @@ export function assembleCube(caps: RGB[][]): AssembleResult {
 export function isSameCenter(a: RGB, b: RGB): boolean {
   return labDistance(rgbToLab(a), rgbToLab(b)) < 18;
 }
+
+/** Distancia media entre dos lecturas de 9 casillas (en el mismo orden). */
+export function gridDelta(a: RGB[], b: RGB[]): number {
+  let s = 0;
+  for (let k = 0; k < 9; k++) s += labDistance(rgbToLab(a[k]), rgbToLab(b[k]));
+  return s / 9;
+}
+
+/**
+ * ¿Es la misma cara que otra ya vista, aunque esté girada? Se comparan las 9 casillas en los 4 giros,
+ * no solo el centro: así una cara negra y una azul oscura con poca luz no se confunden.
+ */
+export function isSameFace(a: RGB[], b: RGB[]): boolean {
+  return [0, 1, 2, 3].some((q) => gridDelta(rotGrid(a, q), b) < 16);
+}

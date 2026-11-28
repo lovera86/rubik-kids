@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { ColorName, faceStringToColors } from '../core/colors';
 import { SOLVED, applyMovesStr, parseMoves } from '../core/moves';
 import { RGB, applyNeutral } from './color';
-import { assembleCube, rotGrid, rotGridCW } from './videoScan';
+import { assembleCube, isSameFace, rotGrid, rotGridCW } from './videoScan';
 
 const SCHEME = { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' } as const;
 let seed = 99;
@@ -57,5 +57,14 @@ describe('ambigüedad', () => {
       expect(r.colors).toEqual(truth);
       expect(r.ambiguous).toBe(false);
     }
+  });
+});
+
+describe('caras repetidas', () => {
+  it('reconoce la misma cara girada y no confunde negro con azul oscuro', () => {
+    const face: RGB[] = [[30, 30, 34], [40, 60, 120], [200, 60, 40], [30, 30, 34], [32, 31, 35], [60, 140, 70], [230, 200, 40], [30, 30, 34], [40, 60, 120]];
+    expect(isSameFace(face, rotGrid(face, 1).map((c) => c.map((x) => x + 4) as RGB))).toBe(true);
+    const other: RGB[] = [[40, 60, 120], [40, 60, 120], [30, 30, 34], [200, 60, 40], [35, 55, 110], [230, 200, 40], [60, 140, 70], [30, 30, 34], [200, 60, 40]];
+    expect(isSameFace(face, other)).toBe(false);
   });
 });

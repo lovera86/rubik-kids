@@ -9,7 +9,7 @@ import { validateColors } from './core/validator';
 import { Instruction, missionCount, translateSolution } from './core/translator';
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
-import { assembleCube, isSameCenter } from './vision/videoScan';
+import { assembleCube, isSameFace } from './vision/videoScan';
 import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
@@ -118,7 +118,7 @@ function Welcome({ update, say, saved, setS }: ScreenProps) {
 
 /* ---------------- Permiso de cámara explicado + color del cubo ---------------- */
 function ScanIntro({ s, update, say, neutral, setNeutral }: ScreenProps) {
-  const text = 'Primero voy a mirar tu cubo. Enséñale a la cámara sus 6 caras, una a una.';
+  const text = 'Primero voy a mirar tu cubo. Gira el cubo despacio delante de la cámara y yo veré sus 6 caras.';
   useEffect(() => { say(text); }, []);
   const start = (mode: 'video' | 'manual') =>
     update({ mode, phase: 'scan', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null), fixed: Array(54).fill(false), centerLab: null, scanNote: null });
@@ -146,18 +146,18 @@ function VideoScan({ update, say }: ScreenProps) {
   const [camError, setCamError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const intro = 'Enseña una cara del cubo a la cámara y quédate quieto hasta que oigas ¡Bien! Luego enseña otra. Da igual el orden.';
+  const intro = 'Gira el cubo despacio delante de la cámara para que vea sus seis caras. Da igual el orden.';
   useEffect(() => { say(intro); }, []);
 
   function onStable(rgbs: RGB[]) {
     if (busy) return;
-    if (caps.some((c) => isSameCenter(c[4], rgbs[4]))) {
-      setMsg('Esa cara ya la tengo. ¡Enséñame otra!'); say('Esa cara ya la tengo. Enséñame otra.');
+    if (caps.some((c) => isSameFace(c, rgbs))) {
+      setMsg('Esa cara ya la tengo. ¡Sigue girando!');
       return;
     }
     const next = [...caps, rgbs];
     setCaps(next); setMsg(null);
-    if (next.length < 6) { say(`¡Bien! Llevamos ${next.length}. Ahora otra cara.`); return; }
+    if (next.length < 6) { say(`¡${['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'][next.length - 1]}!`); return; }
     setBusy(true); say('¡Ya tengo las seis! Voy a juntarlas.');
     setTimeout(() => {
       const r = assembleCube(next);
