@@ -161,6 +161,35 @@ button.sticker:active { transform: scale(0.94); }
 .thumb .sticker.md { font-size: 1rem; border-radius: 6px; width: 100%; }
 .level-pick { display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(100%, 380px); margin: 0 auto; }
 .level-pick .row { width: 100%; }
-.level-pick .btn { white-space: nowrap; }
+.level-pick .btn { white-space: nowrap; min-width: 0; }
 .level-pick .row { justify-content: center; }
 .level-pick .small { margin: 0; text-align: center; max-width: 34ch; }
+.level-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; line-height: 1.1; }
+.level-btn span:first-child { font-size: 0.8rem; letter-spacing: -2px; }
+.move-card { display: flex; align-items: center; gap: 12px; justify-content: center; background: #fff; border-radius: 18px; padding: 8px 14px; box-shadow: 0 2px 10px #0001; }
+.move-letter { font-size: 3rem; font-weight: 900; color: #ea580c; min-width: 2.2ch; text-align: center; font-family: system-ui, sans-serif; }
+.move-name { font-size: 1.2rem; font-weight: 700; flex: 1; }
+.btn.small { padding: 6px 10px; font-size: 0.9rem; }
+.letters { display: grid; gap: 6px; margin: 8px 0; }
+.letter-row { display: grid; grid-template-columns: 2.5ch 1fr auto; align-items: center; gap: 10px; font-size: 1.15rem; }
+.letter-row b { font-size: 1.6rem; color: #ea580c; text-align: center; }
+.letter-row small { color: #6b7280; }
+.timer.running { position: fixed; inset: 0; z-index: 50; background: #111827; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; user-select: none; touch-action: manipulation; cursor: pointer; }
+.timer-big { font-size: clamp(3.5rem, 18vw, 7rem); font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
+.timer-hint { font-size: 1.3rem; opacity: 0.85; text-align: center; padding: 0 20px; }
+.timer-go { font-size: 2.4rem; font-weight: 900; width: min(80vw, 260px); aspect-ratio: 1; border-radius: 50%; margin: 10px auto; background: #22c55e; color: #fff; box-shadow: 0 8px 0 #15803d; }
+.timer-go:active { transform: translateY(4px); box-shadow: 0 4px 0 #15803d; }
+.timer-result { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.timer-result.record .timer-big { color: #d97706; }
+.record-badge { font-size: 1.6rem; font-weight: 800; color: #b45309; animation: doubtpulse 1s ease-in-out infinite; }
+.timer-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.timer-stats > div { background: #fff; border-radius: 14px; padding: 8px; text-align: center; display: flex; flex-direction: column; box-shadow: 0 2px 8px #0001; }
+.timer-stats small { color: #6b7280; font-size: 0.8rem; }
+.timer-stats b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.timer-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; max-height: 40vh; overflow: auto; }
+.timer-list li { display: grid; grid-template-columns: 3.5ch 1fr auto auto; gap: 10px; align-items: center; background: #fff; border-radius: 10px; padding: 6px 12px; font-variant-numeric: tabular-nums; }
+.timer-list li.best { background: #fef3c7; }
+.timer-list small { color: #6b7280; }
+.scramble { background: #fff; border-radius: 14px; padding: 8px 12px; }
+.scramble summary { cursor: pointer; font-weight: 600; }
+.scramble-moves { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; word-spacing: 6px; color: #ea580c; }

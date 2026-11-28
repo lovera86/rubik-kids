@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dynamicPhrases, phraseId, staticPhrasesFrom } from '../src/ui/phrases';
 
-const texts = [...new Set([...staticPhrasesFrom(readFileSync('src/App.tsx', 'utf8')), ...dynamicPhrases()])];
+const texts = [...new Set([...['src/App.tsx', 'src/ui/Timer.tsx'].flatMap((f) => staticPhrasesFrom(readFileSync(f, 'utf8'))), ...dynamicPhrases()])];
 const list = texts.map((text) => ({ id: phraseId(text), text }));
 writeFileSync('scripts/phrases.json', JSON.stringify(list, null, 1));
 console.log(`${list.length} frases`);

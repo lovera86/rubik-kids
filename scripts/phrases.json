@@ -68,8 +68,220 @@
   "text": "Enseña una cara a la cámara y quédate quieto hasta que se llene la barra verde. Luego otra. Da igual el orden."
  },
  {
+  "id": "2b70b5aa",
+  "text": "Mezcla el cubo y, cuando estés listo, pulsa el botón. ¡Yo cuento el tiempo!"
+ },
+ {
+  "id": "21515cb1",
+  "text": "¡Ya!"
+ },
+ {
+  "id": "43654b82",
+  "text": "¡Nuevo récord! ¡Eres un campeón!"
+ },
+ {
+  "id": "d7064b35",
+  "text": "¡Terminado! ¡Muy bien!"
+ },
+ {
   "id": "04e5a0b0",
   "text": "¡Hola! Así sueno yo."
+ },
+ {
+  "id": "761a5b21",
+  "text": "Cada letra es una parte del cubo. Erre, la derecha. Ele, la izquierda. U, arriba. De, abajo. Efe, delante. Be, detrás. Si la letra lleva una rayita, se llama prima, y se gira hacia el otro lado."
+ },
+ {
+  "id": "20f323ba",
+  "text": "U."
+ },
+ {
+  "id": "09000a5b",
+  "text": "U. Gira la fila de arriba hacia la izquierda."
+ },
+ {
+  "id": "7ffda47b",
+  "text": "¡Otra vez igual! U."
+ },
+ {
+  "id": "5bfb34d4",
+  "text": "¡Otra vez igual! U. Gira la fila de arriba hacia la izquierda."
+ },
+ {
+  "id": "f07af7c7",
+  "text": "U prima."
+ },
+ {
+  "id": "826849d0",
+  "text": "U prima. Gira la fila de arriba hacia la derecha."
+ },
+ {
+  "id": "606e32d6",
+  "text": "¡Otra vez igual! U prima."
+ },
+ {
+  "id": "d8f7c6e3",
+  "text": "¡Otra vez igual! U prima. Gira la fila de arriba hacia la derecha."
+ },
+ {
+  "id": "9f9c233f",
+  "text": "Erre."
+ },
+ {
+  "id": "f1d74b59",
+  "text": "Erre. Gira la columna de la derecha hacia arriba."
+ },
+ {
+  "id": "d1e42318",
+  "text": "¡Otra vez igual! Erre."
+ },
+ {
+  "id": "c0cd3c62",
+  "text": "¡Otra vez igual! Erre. Gira la columna de la derecha hacia arriba."
+ },
+ {
+  "id": "5dfcdf52",
+  "text": "Erre prima."
+ },
+ {
+  "id": "332b5558",
+  "text": "Erre prima. Gira la columna de la derecha hacia abajo."
+ },
+ {
+  "id": "8236d5d1",
+  "text": "¡Otra vez igual! Erre prima."
+ },
+ {
+  "id": "2600d485",
+  "text": "¡Otra vez igual! Erre prima. Gira la columna de la derecha hacia abajo."
+ },
+ {
+  "id": "e48eeca1",
+  "text": "Efe."
+ },
+ {
+  "id": "4e2ace75",
+  "text": "Efe. Gira la cara delantera hacia la derecha, como un volante."
+ },
+ {
+  "id": "cbf2d7a4",
+  "text": "¡Otra vez igual! Efe."
+ },
+ {
+  "id": "e06ee4f8",
+  "text": "¡Otra vez igual! Efe. Gira la cara delantera hacia la derecha, como un volante."
+ },
+ {
+  "id": "178e9d68",
+  "text": "Efe prima."
+ },
+ {
+  "id": "d80a01e4",
+  "text": "Efe prima. Gira la cara delantera hacia la izquierda, como un volante."
+ },
+ {
+  "id": "b121f855",
+  "text": "¡Otra vez igual! Efe prima."
+ },
+ {
+  "id": "dae2c53d",
+  "text": "¡Otra vez igual! Efe prima. Gira la cara delantera hacia la izquierda, como un volante."
+ },
+ {
+  "id": "725ef084",
+  "text": "De."
+ },
+ {
+  "id": "00225e45",
+  "text": "De. Gira la fila de abajo hacia la derecha."
+ },
+ {
+  "id": "11851897",
+  "text": "¡Otra vez igual! De."
+ },
+ {
+  "id": "63330146",
+  "text": "¡Otra vez igual! De. Gira la fila de abajo hacia la derecha."
+ },
+ {
+  "id": "60d69cb5",
+  "text": "De prima."
+ },
+ {
+  "id": "008004a4",
+  "text": "De prima. Gira la fila de abajo hacia la izquierda."
+ },
+ {
+  "id": "865370ea",
+  "text": "¡Otra vez igual! De prima."
+ },
+ {
+  "id": "dfbbfcc7",
+  "text": "¡Otra vez igual! De prima. Gira la fila de abajo hacia la izquierda."
+ },
+ {
+  "id": "f1e2eea7",
+  "text": "Ele."
+ },
+ {
+  "id": "a94d8007",
+  "text": "Ele. Gira la columna de la izquierda hacia abajo."
+ },
+ {
+  "id": "2bb88496",
+  "text": "¡Otra vez igual! Ele."
+ },
+ {
+  "id": "ad0c31a8",
+  "text": "¡Otra vez igual! Ele. Gira la columna de la izquierda hacia abajo."
+ },
+ {
+  "id": "4d9259fa",
+  "text": "Ele prima."
+ },
+ {
+  "id": "e0c93f68",
+  "text": "Ele prima. Gira la columna de la izquierda hacia arriba."
+ },
+ {
+  "id": "38f81d7b",
+  "text": "¡Otra vez igual! Ele prima."
+ },
+ {
+  "id": "1714abb5",
+  "text": "¡Otra vez igual! Ele prima. Gira la columna de la izquierda hacia arriba."
+ },
+ {
+  "id": "7fb2f28a",
+  "text": "Be."
+ },
+ {
+  "id": "b5b972f5",
+  "text": "Be. Gira la cara de atrás: su parte de arriba va hacia la izquierda."
+ },
+ {
+  "id": "d855edcd",
+  "text": "¡Otra vez igual! Be."
+ },
+ {
+  "id": "e46907a0",
+  "text": "¡Otra vez igual! Be. Gira la cara de atrás: su parte de arriba va hacia la izquierda."
+ },
+ {
+  "id": "b01f9217",
+  "text": "Be prima."
+ },
+ {
+  "id": "7c5c4c52",
+  "text": "Be prima. Gira la cara de atrás: su parte de arriba va hacia la derecha."
+ },
+ {
+  "id": "449fc66c",
+  "text": "¡Otra vez igual! Be prima."
+ },
+ {
+  "id": "82eca633",
+  "text": "¡Otra vez igual! Be prima. Gira la cara de atrás: su parte de arriba va hacia la derecha."
  },
  {
   "id": "f128ef20",

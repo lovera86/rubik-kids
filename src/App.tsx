@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import CubeView from './render/CubeView';
 import Camera from './ui/Camera';
+import Timer from './ui/Timer';
 import { ColorPicker, FaceGrid, Net, Palette, SpeakButton, Sticker } from './ui/widgets';
 import { COLORS, COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
 import { FACES, Face } from './core/geometry';
@@ -10,9 +11,10 @@ import { Instruction, missionCount, translateSolution } from './core/translator'
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
 import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/videoScan';
-import { Level, SCAN_STEPS, Session, baseTurnsFor, clearSession, loadLevel, loadNeutral, loadSession, newSession, saveLevel, saveNeutral, saveSession } from './ui/session';
+import { LEARNED_AFTER, Level, SCAN_STEPS, Session, baseTurnsFor, bumpLearned, clearSession, loadLearned, loadLevel, resetLearned, loadNeutral, loadSession, newSession, saveLevel, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
+import { LEGEND_PHRASE, LETTER_NAME, learnPhrase, letterOrigin, notation, notationName } from './core/notation';
 import { checkPhrase, holdText, manualScanSay, videoCountPhrase } from './ui/phrases';
 
 const SOLVED_COLORS: ColorName[] = faceStringToColors(SOLVED, { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' });
@@ -71,6 +73,7 @@ export default function App() {
             <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Cubo con negro</button>
           </div>
           <LevelPick level={level} setLevel={setLevel} />
+          {level === 3 && <button className="btn" onClick={() => resetLearned()}>🔤 Volver a enseñar todas las letras</button>}
           <p className="small">El vídeo de la cámara se analiza en este dispositivo y no se graba, no se guarda ni se envía. Solo se guarda el progreso aquí, sin cuenta.</p>
           <button className="btn" onClick={() => { clearSession(); setS(newSession()); setShowSettings(false); }}>Empezar de cero</button>
         </div>
@@ -92,6 +95,7 @@ interface ScreenProps {
 function Screen(p: ScreenProps) {
   switch (p.s.phase) {
     case 'welcome': return <Welcome {...p} />;
+    case 'timer': return <Timer say={p.say} onBack={() => p.update({ phase: 'welcome' })} />;
     case 'scan-intro': return <ScanIntro {...p} />;
     case 'scan': return p.s.mode === 'manual' ? <Scan {...p} /> : <VideoScan {...p} />;
     case 'review': return <Review {...p} />;
@@ -109,10 +113,18 @@ function LevelPick({ level, setLevel }: { level: Level; setLevel: (l: Level) => 
   return (
     <div className="level-pick">
       <div className="row">
-        <button className={`btn ${level === 1 ? 'chosen' : ''}`} onClick={() => setLevel(1)}>⭐ Nivel 1</button>
-        <button className={`btn ${level === 2 ? 'chosen' : ''}`} onClick={() => setLevel(2)}>⭐⭐ Nivel 2</button>
+        {([1, 2, 3, 4] as Level[]).map((l) => (
+          <button key={l} className={`btn level-btn ${level === l ? 'chosen' : ''}`} onClick={() => setLevel(l)}>
+            <span>{'⭐'.repeat(l)}</span><span>Nivel {l}</span>
+          </button>
+        ))}
       </div>
-      <p className="small">{level === 1 ? 'Después de cada giro comprobamos juntos si el cubo se ve bien.' : 'Sin comprobar: al decir "Ya lo he hecho" pasamos directamente al siguiente giro.'}</p>
+      <p className="small">{{
+        1: 'Después de cada giro comprobamos juntos si el cubo se ve bien.',
+        2: 'Sin comprobar: al decir "Ya lo he hecho" pasamos directamente al siguiente giro.',
+        3: 'Aprende el nombre de cada giro (R, U, F…). Cuando ya te lo sabes, el dibujo se esconde y queda como pista.',
+        4: 'Cronómetro: resuélvelo tú solo y mira cuánto tardas. Se guardan todos tus tiempos.',
+      }[level]}</p>
     </div>
   );
 }
@@ -124,7 +136,7 @@ function Welcome({ update, say, saved, setS, level, setLevel }: ScreenProps) {
     <section className="screen center">
       <CubeView colors={SOLVED_COLORS} spin view="front" className="cube-view hero" />
       <h1>¡Vamos a resolver tu cubo!</h1>
-      <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: 'scan-intro' })}>EMPEZAR</button>
+      <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: level === 4 ? 'timer' : 'scan-intro' })}>{level === 4 ? '⏱️ CRONÓMETRO' : 'EMPEZAR'}</button>
       <LevelPick level={level} setLevel={setLevel} />
       {canResume && (
         <button className="btn big" onClick={() => setS({ ...saved!, phase: saved!.phase === 'check' || saved!.phase === 'help' ? 'teach' : saved!.phase })}>
@@ -428,26 +440,84 @@ function Teach({ s, update, say, level }: ScreenProps) {
   const ins: Instruction | undefined = s.plan[s.step];
   const [playKey, setPlayKey] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [legend, setLegend] = useState(false);
   const colors = useMemo(() => faceStringToColors(s.current!, s.centers!), [s.current, s.centers]);
-  useEffect(() => { if (ins) say(ins.phrase); else update({ phase: 'done' }); setPaused(false); }, [s.step, ins?.id]);
+  // Nivel 3: ¿ya se sabe este giro? Entonces se esconde la animación (queda como pista).
+  const token = ins ? notation(ins.face, ins.dir) : '';
+  const known = level === 3 && (loadLearned()[token] ?? 0) >= LEARNED_AFTER;
+  const showAnim = !known || hint;
+  const phrase = !ins ? '' : level === 3 ? learnPhrase(ins.face, ins.dir, ins.repeatOfPrevious, showAnim) : ins.phrase;
+  useEffect(() => {
+    if (!ins) { update({ phase: 'done' }); return; }
+    setPaused(false); setHint(false);
+    const k = level === 3 && (loadLearned()[notation(ins.face, ins.dir)] ?? 0) >= LEARNED_AFTER;
+    say(level === 3 ? learnPhrase(ins.face, ins.dir, ins.repeatOfPrevious, !k) : ins.phrase);
+  }, [s.step, ins?.id]);
+  useEffect(() => {
+    // La primera vez en el nivel 3 se enseña la tarjeta de las letras.
+    if (level === 3 && !localStorage.getItem('rubik-kids-legend-seen')) { localStorage.setItem('rubik-kids-legend-seen', '1'); openLegend(); }
+  }, []);
   if (!ins) return null;
+  function openLegend() { setLegend(true); say(LEGEND_PHRASE, true); }
+  function done() {
+    if (level === 3 && !hint) bumpLearned(token);
+    update(level === 1 ? { phase: 'check' } : advance(s));
+  }
   return (
     <section className="screen teach">
       <Progress s={s} />
       <HoldBadge centers={s.centers!} />
-      <CubeView colors={colors} demo={{ face: ins.face, dir: ins.dir, playKey, paused }} view="teach" className="cube-view big" />
-      <div className="phrase">
-        <MotionIcon motion={ins.motion} face={ins.face} />
-        <p>{ins.phrase}</p>
-        <SpeakButton onClick={() => say(ins.phrase, true)} />
-      </div>
-      <div className="row">
-        <button className="btn big" onClick={() => { setPlayKey(playKey + 1); setPaused(false); say(ins.phrase); }}>🔁 VER OTRA VEZ</button>
-        <button className="btn big" aria-label={paused ? 'Seguir la animación' : 'Pausar la animación'} onClick={() => setPaused(!paused)}>{paused ? '▶️' : '⏸️'}</button>
-      </div>
-      <button className="btn huge primary" onClick={() => update(level === 2 ? advance(s) : { phase: 'check' })}>✅ YA LO HE HECHO</button>
+      {level === 3 && (
+        <div className="move-card" aria-label={`Giro ${token}: ${notationName(ins.face, ins.dir)}`}>
+          <span className="move-letter">{token}</span>
+          <span className="move-name">{notationName(ins.face, ins.dir)}{ins.repeatOfPrevious ? ' · ¡otra vez!' : ''}</span>
+          <button className="btn small" onClick={openLegend}>🔤 Las letras</button>
+        </div>
+      )}
+      {showAnim
+        ? <CubeView colors={colors} demo={{ face: ins.face, dir: ins.dir, playKey, paused }} view="teach" className="cube-view big" />
+        : <CubeView colors={colors} view="teach" className="cube-view big" />}
+      {showAnim ? (
+        <>
+          <div className="phrase">
+            <MotionIcon motion={ins.motion} face={ins.face} />
+            <p>{level === 3 ? phrase.replace(/^(¡Otra vez igual! )?\S+( prima)?\. /, '$1') : phrase}</p>
+            <SpeakButton onClick={() => say(phrase, true)} />
+          </div>
+          <div className="row">
+            <button className="btn big" onClick={() => { setPlayKey(playKey + 1); setPaused(false); say(phrase); }}>🔁 VER OTRA VEZ</button>
+            <button className="btn big" aria-label={paused ? 'Seguir la animación' : 'Pausar la animación'} onClick={() => setPaused(!paused)}>{paused ? '▶️' : '⏸️'}</button>
+          </div>
+        </>
+      ) : (
+        <div className="phrase">
+          <p>¡Este ya te lo sabes! Haz el giro <b>{token}</b>.</p>
+          <button className="btn big" onClick={() => { setHint(true); setPlayKey(playKey + 1); say(learnPhrase(ins.face, ins.dir, ins.repeatOfPrevious, true)); }}>👀 Pista</button>
+        </div>
+      )}
+      <button className="btn huge primary" onClick={done}>✅ YA LO HE HECHO</button>
       <button className="btn big help" onClick={() => update({ phase: 'help' })}>🙋 NECESITO AYUDA</button>
+      {legend && <LettersCard onClose={() => setLegend(false)} />}
     </section>
+  );
+}
+
+function LettersCard({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal" role="dialog" aria-label="Las letras de los giros" onClick={onClose}>
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <h3>Las letras de los giros</h3>
+        <div className="letters">
+          {(['R', 'L', 'U', 'D', 'F', 'B'] as Face[]).map((f) => (
+            <div key={f} className="letter-row"><b>{f}</b><span>{LETTER_NAME[f]}</span><small>({letterOrigin(f)})</small></div>
+          ))}
+        </div>
+        <p>Si la letra lleva una rayita (<b>R′</b>), se llama <b>prima</b> y se gira <b>hacia el otro lado</b>.</p>
+        <p className="small">Las letras vienen del inglés y las usan los que resuelven el cubo en todo el mundo.</p>
+        <button className="btn big primary" onClick={onClose}>¡Entendido!</button>
+      </div>
+    </div>
   );
 }
 

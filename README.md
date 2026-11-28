@@ -7,7 +7,7 @@ App web (PWA) para que un niño de 3 a 8 años resuelva su cubo 3×3 con un solo
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 46 pruebas automáticas
+npm test           # 51 pruebas automáticas
 npm run build      # versión de producción en dist/ (instalable como PWA)
 npm run preview    # sirve dist/
 ```
@@ -25,7 +25,11 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 5. **Solver**: Kociemba de dos fases (librería `cubejs`) en un Web Worker. La solución **se verifica con nuestro propio motor** antes de enseñarla. Si el estado es imposible o no se puede verificar, pide revisar las fotos y no inventa pasos.
 6. **Cómo sujetar el cubo**: "centro X hacia ti, centro Y arriba". El cubo no se vuelve a girar entero; todas las capas se ven desde esa posición.
 7. **Un cuarto de vuelta por pantalla**: capa resaltada (el resto atenuado), flecha curva, mano que gira con la capa, animación lenta en bucle con pausa, frase corta con voz, y los botones VER OTRA VEZ, YA LO HE HECHO y NECESITO AYUDA. Las medias vueltas se parten en dos pasos ("¡Otra vez igual!"). Los pasos se agrupan en misiones de 5, que se muestran como estrellas.
-8. **Niveles** (se eligen en la pantalla de inicio o en ⚙️): en el **nivel 1** se comprueba cada giro; en el **nivel 2** no se pregunta nada y "Ya lo he hecho" pasa directamente al siguiente giro ("Necesito ayuda" sigue disponible).
+8. **Niveles** (se eligen en la pantalla de inicio o en ⚙️):
+   - **Nivel 1**: se comprueba cada giro ("¿Se ve así?").
+   - **Nivel 2**: no se pregunta nada; "Ya lo he hecho" pasa directamente al siguiente giro ("Necesito ayuda" sigue disponible).
+   - **Nivel 3**: aprender la notación. Cada giro muestra su letra (R, L, U, D, F, B; con ′ "prima" = al revés) y su nombre ("derecha", "arriba al revés"...). Hay una tarjeta "🔤 Las letras". Cuando el niño ha hecho un giro 3 veces sin pedir pista, ese giro sale solo con la letra y la animación queda detrás del botón "👀 Pista" (`src/core/notation.ts`). En ⚙️ se puede volver a empezar.
+   - **Nivel 4**: cronómetro (`src/ui/Timer.tsx`). El niño mezcla el cubo (si quiere, siguiendo una mezcla en letras), pulsa ¡YA! y lo resuelve solo; toca la pantalla al terminar. Se guardan todos los tiempos en el dispositivo, con el mejor tiempo (🏆 nuevo récord), la media de los 5 últimos y la lista de partidas. Un tiempo se puede anular ("no lo he terminado") y se pueden borrar todos.
 9. **Comprobación tras "Ya lo he hecho"** (nivel 1):
    - comprobación guiada: "¿Se ve así la cara delantera?" con los 9 colores esperados. Para la capa de atrás se mira la cara de arriba, porque la de delante no cambia;
    - comprobación real opcional con la cámara: compara la cara fotografiada con lo esperado y diagnostica si el giro estaba bien, si no se hizo o qué otro giro se hizo (`src/core/recovery.ts`).
@@ -61,7 +65,7 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - `cubejs`: solver Kociemba, MIT
 - Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
 
-## Pruebas automáticas (46, todas pasan)
+## Pruebas automáticas (51, todas pasan)
 
 - **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
 - **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.
@@ -84,6 +88,6 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - **Orden didáctico**: la app enseña la solución óptima de Kociemba (unos 20 giros, 25 pasos tras partir medias vueltas), agrupada en "misiones". **No** sigue el método por capas (cruz, primera capa...). Se eligió así porque la solución es corta y verificable. Las misiones no corresponden a cruz, capas, etc.
 - **La comprobación con cámara** mira una sola cara. Si dos giros posibles dejan esa cara igual, se pide repetir la foto o volver a escanear. Si la cara esperada coincide con la de antes del giro, no se puede distinguir.
 - **La comprobación guiada** ("¿Se ve así?") se fía de la respuesta del niño. La verificación real es la opción con cámara.
-- **Voz**: todas las frases (136) están **grabadas con una voz de IA** (Piper, local y de código abierto, voz `es_ES-sharvard-medium`, mujer; datos con licencia CC BY 3.0, Universidad de Edimburgo) en `public/voz/` (3,7 MB). Hay una sola voz; solo si faltara algún audio se usaría la síntesis del navegador como respaldo. Para volver a grabarlas tras cambiar frases: `npx vite-node scripts/list-phrases.ts` y `python -X utf8 scripts/gen-voice.py <modelo.onnx> [voz]`. Una prueba automática avisa si alguna frase no tiene audio.
+- **Voz**: todas las frases (189) están **grabadas con una voz de IA** (Piper, local y de código abierto, voz `es_ES-sharvard-medium`, mujer; datos con licencia CC BY 3.0, Universidad de Edimburgo) en `public/voz/` (3,7 MB). Hay una sola voz; solo si faltara algún audio se usaría la síntesis del navegador como respaldo. Para volver a grabarlas tras cambiar frases: `npx vite-node scripts/list-phrases.ts` y `python -X utf8 scripts/gen-voice.py <modelo.onnx> [voz]`. Una prueba automática avisa si alguna frase no tiene audio.
 - **PWA**: el service worker guarda en caché los archivos de la app tras la primera visita. El icono es un SVG; algunos Android antiguos piden PNG.
 - **No hay mano 3D modelada**: es un emoji 👆 que gira con la capa.

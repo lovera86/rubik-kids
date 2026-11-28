@@ -2,6 +2,7 @@ import { COLORS, COLOR_ES, ColorName, setNeutral } from '../core/colors';
 import { FACES, Face } from '../core/geometry';
 import { Dir, phraseFor } from '../core/translator';
 import { SCAN_STEPS } from './session';
+import { allLearnPhrases } from '../core/notation';
 
 /**
  * Frases habladas que dependen de datos (colores, números...). Están aquí para que el generador de audios
@@ -37,7 +38,7 @@ export const TEST_PHRASE = '¡Hola! Así sueno yo.';
 
 /** Todas las variantes de las frases con datos (para cubos con blanco y con negro). */
 export function dynamicPhrases(): string[] {
-  const out = new Set<string>([TEST_PHRASE]);
+  const out = new Set<string>([TEST_PHRASE, ...allLearnPhrases()]);
   for (const f of FACES) for (const d of ['cw', 'ccw'] as Dir[]) {
     out.add(phraseFor(f, d));
     out.add(`¡Otra vez igual! ${phraseFor(f, d)}`);

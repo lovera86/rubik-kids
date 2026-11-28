@@ -4,7 +4,7 @@ import type { Instruction } from '../core/translator';
 import type { Lab, RGB } from '../vision/color';
 import type { Rot } from '../render/CubeView';
 
-export type Phase = 'welcome' | 'scan-intro' | 'scan' | 'review' | 'solving' | 'hold' | 'teach' | 'check' | 'help' | 'done';
+export type Phase = 'timer' | 'welcome' | 'scan-intro' | 'scan' | 'review' | 'solving' | 'hold' | 'teach' | 'check' | 'help' | 'done';
 
 export interface Session {
   phase: Phase;
@@ -65,8 +65,23 @@ const NKEY = 'rubik-kids-neutral';
 export function loadNeutral(): Neutral { try { return localStorage.getItem(NKEY) === 'black' ? 'black' : 'white'; } catch { return 'white'; } }
 export function saveNeutral(n: Neutral) { try { localStorage.setItem(NKEY, n); } catch { /* */ } }
 
-/** Nivel: 1 = se comprueba cada paso ("¿Se ve así?"); 2 = sin comprobación, se pasa al siguiente giro. */
-export type Level = 1 | 2;
+/**
+ * Nivel: 1 = se comprueba cada paso ("¿Se ve así?"); 2 = sin comprobación, se pasa al siguiente giro;
+ * 3 = como el 2, pero aprendiendo el nombre de cada giro (R, U′...); 4 = cronómetro (lo resuelve solo).
+ */
+export type Level = 1 | 2 | 3 | 4;
 const LKEY = 'rubik-kids-level';
-export function loadLevel(): Level { try { return localStorage.getItem(LKEY) === '2' ? 2 : 1; } catch { return 1; } }
+export function loadLevel(): Level { try { const v = Number(localStorage.getItem(LKEY)); return v === 2 || v === 3 || v === 4 ? v : 1; } catch { return 1; } }
 export function saveLevel(l: Level) { try { localStorage.setItem(LKEY, String(l)); } catch { /* */ } }
+
+/** Nivel 3: cuántas veces ha hecho el niño cada giro (por su letra, p. ej. "R′") sin pedir pista. */
+const LEARN_KEY = 'rubik-kids-learned';
+export const LEARNED_AFTER = 3;
+export function loadLearned(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(LEARN_KEY) ?? '{}') ?? {}; } catch { return {}; }
+}
+export function bumpLearned(token: string) {
+  const l = loadLearned(); l[token] = (l[token] ?? 0) + 1;
+  try { localStorage.setItem(LEARN_KEY, JSON.stringify(l)); } catch { /* */ }
+}
+export function resetLearned() { try { localStorage.removeItem(LEARN_KEY); } catch { /* */ } }
