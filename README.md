@@ -7,7 +7,7 @@ App web (PWA) para que un niño de 3 a 8 años resuelva su cubo 3×3 con un solo
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 44 pruebas automáticas
+npm test           # 46 pruebas automáticas
 npm run build      # versión de producción en dist/ (instalable como PWA)
 npm run preview    # sirve dist/
 ```
@@ -60,7 +60,7 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - `cubejs`: solver Kociemba, MIT
 - Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
 
-## Pruebas automáticas (44, todas pasan)
+## Pruebas automáticas (46, todas pasan)
 
 - **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
 - **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.
@@ -83,6 +83,6 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - **Orden didáctico**: la app enseña la solución óptima de Kociemba (unos 20 giros, 25 pasos tras partir medias vueltas), agrupada en "misiones". **No** sigue el método por capas (cruz, primera capa...). Se eligió así porque la solución es corta y verificable. Las misiones no corresponden a cruz, capas, etc.
 - **La comprobación con cámara** mira una sola cara. Si dos giros posibles dejan esa cara igual, se pide repetir la foto o volver a escanear. Si la cara esperada coincide con la de antes del giro, no se puede distinguir.
 - **La comprobación guiada** ("¿Se ve así?") se fía de la respuesta del niño. La verificación real es la opción con cámara.
-- **Voz**: se usa la síntesis del navegador; la calidad depende del dispositivo. No hay audio pregrabado.
+- **Voz**: todas las frases (136) están **grabadas con una voz de IA** (Piper, local y de código abierto, voz `es_ES-sharvard-medium`, mujer; datos con licencia CC BY 3.0, Universidad de Edimburgo) en `public/voz/` (3,7 MB). Si falta algún audio, o si el adulto elige en ⚙️ una voz del móvil, se usa la síntesis del navegador. Para volver a grabarlas tras cambiar frases: `npx vite-node scripts/list-phrases.ts` y `python -X utf8 scripts/gen-voice.py <modelo.onnx> [voz]`. Una prueba automática avisa si alguna frase no tiene audio.
 - **PWA**: el service worker guarda en caché los archivos de la app tras la primera visita. El icono es un SVG; algunos Android antiguos piden PNG.
 - **No hay mano 3D modelada**: es un emoji 👆 que gira con la capa.

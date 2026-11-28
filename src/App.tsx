@@ -13,6 +13,7 @@ import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/vid
 import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, spanishVoices, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
+import { checkPhrase, holdText, manualScanSay, videoCountPhrase } from './ui/phrases';
 
 const SOLVED_COLORS: ColorName[] = faceStringToColors(SOLVED, { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' });
 
@@ -69,18 +70,20 @@ export default function App() {
             <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
           </label>
           <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>🔊 Probar la voz</button>
-          {voices.length > 0 && (
+          {(
             <label>Voz
               <select value={audio.voiceURI ?? ''} onChange={(e) => { const a = { ...audio, voiceURI: e.target.value || undefined }; setAudio(a); setVoiceInfo(testVoice(a)); }}>
-                <option value="">Automática (la más natural)</option>
+                <option value="">Voz grabada con IA (recomendada)</option>
+                <option value="device">Voz del móvil (automática)</option>
                 {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
               </select>
             </label>
           )}
-          <label>Tono de la voz
+          {audio.voiceURI && <label>Tono de la voz
             <input type="range" min={0.8} max={1.5} step={0.05} value={audio.pitch ?? 1.1} onChange={(e) => setAudio({ ...audio, pitch: Number(e.target.value) })}
               onPointerUp={(e) => setVoiceInfo(testVoice({ ...audio, pitch: Number(e.currentTarget.value) }))} />
-          </label>
+          </label>}
+          {!audio.voiceURI && <p className="small">Voz de IA generada con Piper (voz «sharvard», datos de la Universidad de Edimburgo, licencia CC BY 3.0).</p>}
           {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
           <div className="row">
             <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Cubo con blanco</button>
@@ -138,7 +141,7 @@ function Welcome({ update, say, saved, setS }: ScreenProps) {
 
 /* ---------------- Permiso de cámara explicado + color del cubo ---------------- */
 function ScanIntro({ s, update, say, neutral, setNeutral }: ScreenProps) {
-  const text = 'Primero voy a mirar tu cubo. Gira el cubo despacio delante de la cámara y yo veré sus 6 caras.';
+  const text = 'Primero voy a mirar tu cubo. Enséñale a la cámara sus 6 caras, una a una.';
   useEffect(() => { say(text); }, []);
   const start = (mode: 'video' | 'manual') =>
     update({ mode, phase: 'scan', scanStep: 0, colors: Array(54).fill(null), raw: Array(54).fill(null), fixed: Array(54).fill(false), centerLab: null, scanNote: null });
@@ -181,8 +184,7 @@ function VideoScan({ update, say }: ScreenProps) {
     setCaps(next); setFixes([...fixes, Array(9).fill(null)]); setMsg(null);
     const nextFixes = [...fixes, Array(9).fill(null)];
     const dudosas = previewFaces(next, nextFixes).doubt[next.length - 1].filter(Boolean).length;
-    const aviso = dudosas ? ` Hay ${dudosas === 1 ? 'una casilla' : `${dudosas} casillas`} con interrogación: tócala y elige su color.` : '';
-    say((next.length < 6 ? `¡Bien, llevamos ${next.length}!` : '¡Ya tengo las seis!') + aviso);
+    say(videoCountPhrase(next.length, dudosas));
   }
 
   function finish() {
@@ -258,7 +260,7 @@ function VideoScan({ update, say }: ScreenProps) {
 /* ---------------- Escaneo a mano (sin cámara), guiado cara a cara ---------------- */
 function Scan({ s, setS, update, say }: ScreenProps) {
   const base = SCAN_STEPS[s.scanStep];
-  const step = { ...base, say: base.say.replace(/(mirando )?(hacia|a) la cámara/g, (_m, g) => `${g ?? ''}hacia ti`) };
+  const step = { ...base, say: manualScanSay(s.scanStep) };
   const [manual, setManual] = useState<(ColorName | null)[]>(Array(9).fill(null));
   const [brush, setBrush] = useState<ColorName | null>(null);
   const [pick, setPick] = useState<number | null>(null);
@@ -393,8 +395,6 @@ function HoldBadge({ centers }: { centers: Record<Face, ColorName> }) {
   );
 }
 
-const holdText = (c: Record<Face, ColorName>) =>
-  `Sujeta el cubo con el centro ${COLOR_ES[c.F]} mirando hacia ti y el centro ${COLOR_ES[c.U]} arriba. No lo gires entero: solo moveremos una parte cada vez.`;
 
 function Hold({ s, update, say }: ScreenProps) {
   const colors = useMemo(() => faceStringToColors(s.current!, s.centers!), [s.current, s.centers]);
@@ -488,7 +488,7 @@ function Check({ s, update, say }: ScreenProps) {
   const [msg, setMsg] = useState<string | null>(null);
   const refs = useMemo(() => refsFrom(s), [s.centerLab, s.colors]);
   const where = face === 'F' ? 'la cara delantera' : 'la cara de arriba';
-  useEffect(() => { say(`Mira ${where}. ¿Se ve así?`); }, []);
+  useEffect(() => { say(checkPhrase(face)); }, []);
 
   function onPhoto(rgbs: RGB[]) {
     const toFace = new Map<ColorName, Face>(FACES.map((f) => [s.centers![f], f]));

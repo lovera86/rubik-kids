@@ -1,0 +1,546 @@
+[
+ {
+  "id": "2363c83a",
+  "text": "¡Vamos a resolver tu cubo!"
+ },
+ {
+  "id": "d7b854c0",
+  "text": "Este es tu cubo. Gíralo con el dedo y compáralo con el tuyo."
+ },
+ {
+  "id": "7567a89f",
+  "text": "Hay algo que no cuadra. Revisa las casillas que parpadean."
+ },
+ {
+  "id": "3861a2ba",
+  "text": "Toca la casilla que esté mal y elige su color."
+ },
+ {
+  "id": "7821899c",
+  "text": "Estoy pensando cómo resolverlo…"
+ },
+ {
+  "id": "a9037c19",
+  "text": "¡Perfecto!"
+ },
+ {
+  "id": "09e024b3",
+  "text": "Parece que esa parte todavía no se ha movido. ¡Prueba otra vez!"
+ },
+ {
+  "id": "95575236",
+  "text": "Parece que todavía no se ha movido. ¡Prueba otra vez!"
+ },
+ {
+  "id": "a0ba8d10",
+  "text": "Se ha movido otra cosa. No pasa nada, vamos a arreglarlo."
+ },
+ {
+  "id": "0c32f143",
+  "text": "No he podido ver bien tu cubo. Puedes hacer otra foto o volver a mirarlo entero."
+ },
+ {
+  "id": "147555dc",
+  "text": "No he podido verlo bien."
+ },
+ {
+  "id": "b0450504",
+  "text": "¡Muy bien!"
+ },
+ {
+  "id": "d6b86cf7",
+  "text": "No pasa nada. ¿Qué ha pasado?"
+ },
+ {
+  "id": "4a5fc0e8",
+  "text": "Vale. Lo arreglamos girando hacia el otro lado."
+ },
+ {
+  "id": "29171fff",
+  "text": "¡Lo has conseguido! ¡Has resuelto tu Rubik!"
+ },
+ {
+  "id": "24a72248",
+  "text": "Primero voy a mirar tu cubo. Enséñale a la cámara sus 6 caras, una a una."
+ },
+ {
+  "id": "f01a3062",
+  "text": "Enseña una cara a la cámara y quédate quieto hasta que se llene la barra verde. Luego otra. Da igual el orden."
+ },
+ {
+  "id": "04e5a0b0",
+  "text": "¡Hola! Así sueno yo."
+ },
+ {
+  "id": "f128ef20",
+  "text": "Gira la fila de arriba hacia la izquierda."
+ },
+ {
+  "id": "0f3e5b35",
+  "text": "¡Otra vez igual! Gira la fila de arriba hacia la izquierda."
+ },
+ {
+  "id": "fd6bfa30",
+  "text": "Gira la fila de arriba hacia la derecha."
+ },
+ {
+  "id": "d7dd3571",
+  "text": "¡Otra vez igual! Gira la fila de arriba hacia la derecha."
+ },
+ {
+  "id": "a998c881",
+  "text": "Gira la columna de la derecha hacia arriba."
+ },
+ {
+  "id": "e43f57f2",
+  "text": "¡Otra vez igual! Gira la columna de la derecha hacia arriba."
+ },
+ {
+  "id": "4ea35ed7",
+  "text": "Gira la columna de la derecha hacia abajo."
+ },
+ {
+  "id": "5a349aca",
+  "text": "¡Otra vez igual! Gira la columna de la derecha hacia abajo."
+ },
+ {
+  "id": "35e7d77f",
+  "text": "Gira la cara delantera hacia la derecha, como un volante."
+ },
+ {
+  "id": "0c9826f4",
+  "text": "¡Otra vez igual! Gira la cara delantera hacia la derecha, como un volante."
+ },
+ {
+  "id": "0f54dd2b",
+  "text": "Gira la cara delantera hacia la izquierda, como un volante."
+ },
+ {
+  "id": "2fb9efc4",
+  "text": "¡Otra vez igual! Gira la cara delantera hacia la izquierda, como un volante."
+ },
+ {
+  "id": "ed067016",
+  "text": "Gira la fila de abajo hacia la derecha."
+ },
+ {
+  "id": "b3ab6759",
+  "text": "¡Otra vez igual! Gira la fila de abajo hacia la derecha."
+ },
+ {
+  "id": "0cdf15c6",
+  "text": "Gira la fila de abajo hacia la izquierda."
+ },
+ {
+  "id": "9ee87e5d",
+  "text": "¡Otra vez igual! Gira la fila de abajo hacia la izquierda."
+ },
+ {
+  "id": "17f5be47",
+  "text": "Gira la columna de la izquierda hacia abajo."
+ },
+ {
+  "id": "73a11a46",
+  "text": "¡Otra vez igual! Gira la columna de la izquierda hacia abajo."
+ },
+ {
+  "id": "695f6251",
+  "text": "Gira la columna de la izquierda hacia arriba."
+ },
+ {
+  "id": "d0901f6e",
+  "text": "¡Otra vez igual! Gira la columna de la izquierda hacia arriba."
+ },
+ {
+  "id": "bdbe02b2",
+  "text": "Gira la cara de atrás: su parte de arriba va hacia la izquierda."
+ },
+ {
+  "id": "d675f47b",
+  "text": "¡Otra vez igual! Gira la cara de atrás: su parte de arriba va hacia la izquierda."
+ },
+ {
+  "id": "59853fa2",
+  "text": "Gira la cara de atrás: su parte de arriba va hacia la derecha."
+ },
+ {
+  "id": "22f3d6a7",
+  "text": "¡Otra vez igual! Gira la cara de atrás: su parte de arriba va hacia la derecha."
+ },
+ {
+  "id": "909eb23d",
+  "text": "¡Bien, llevamos 1!"
+ },
+ {
+  "id": "ec9089be",
+  "text": "¡Bien, llevamos 1! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "acbb85ff",
+  "text": "¡Bien, llevamos 1! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "8d5d12ca",
+  "text": "¡Bien, llevamos 1! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "6f46fa49",
+  "text": "¡Bien, llevamos 1! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "def9cf4c",
+  "text": "¡Bien, llevamos 1! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "22b8cba3",
+  "text": "¡Bien, llevamos 1! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "d9fde03e",
+  "text": "¡Bien, llevamos 1! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "cdbc7b8d",
+  "text": "¡Bien, llevamos 1! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "289bcfee",
+  "text": "¡Bien, llevamos 2!"
+ },
+ {
+  "id": "94e380ed",
+  "text": "¡Bien, llevamos 2! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "cfc07d22",
+  "text": "¡Bien, llevamos 2! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "51bbdb57",
+  "text": "¡Bien, llevamos 2! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "f89c9d44",
+  "text": "¡Bien, llevamos 2! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "a0605bc1",
+  "text": "¡Bien, llevamos 2! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "94446056",
+  "text": "¡Bien, llevamos 2! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "12a0a2db",
+  "text": "¡Bien, llevamos 2! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "724709e8",
+  "text": "¡Bien, llevamos 2! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "049958ab",
+  "text": "¡Bien, llevamos 3!"
+ },
+ {
+  "id": "8e6ab914",
+  "text": "¡Bien, llevamos 3! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "2ce4e51d",
+  "text": "¡Bien, llevamos 3! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "d9479570",
+  "text": "¡Bien, llevamos 3! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "91c0f48b",
+  "text": "¡Bien, llevamos 3! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "3bad6146",
+  "text": "¡Bien, llevamos 3! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "e7aba831",
+  "text": "¡Bien, llevamos 3! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "e7cff5b4",
+  "text": "¡Bien, llevamos 3! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "b848258f",
+  "text": "¡Bien, llevamos 3! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "0caaae64",
+  "text": "¡Bien, llevamos 4!"
+ },
+ {
+  "id": "8ddb730b",
+  "text": "¡Bien, llevamos 4! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "90ac0500",
+  "text": "¡Bien, llevamos 4! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "8d18396d",
+  "text": "¡Bien, llevamos 4! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "740b80d6",
+  "text": "¡Bien, llevamos 4! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "0b24a55b",
+  "text": "¡Bien, llevamos 4! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "d863bdc4",
+  "text": "¡Bien, llevamos 4! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "ba4af241",
+  "text": "¡Bien, llevamos 4! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "3756972a",
+  "text": "¡Bien, llevamos 4! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "28a89be1",
+  "text": "¡Bien, llevamos 5!"
+ },
+ {
+  "id": "e341a12a",
+  "text": "¡Bien, llevamos 5! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "d62c2633",
+  "text": "¡Bien, llevamos 5! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "b74231ce",
+  "text": "¡Bien, llevamos 5! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "71a09125",
+  "text": "¡Bien, llevamos 5! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "cc6c88d8",
+  "text": "¡Bien, llevamos 5! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "403c3a0f",
+  "text": "¡Bien, llevamos 5! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "fe3ef71a",
+  "text": "¡Bien, llevamos 5! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "56e2dab1",
+  "text": "¡Bien, llevamos 5! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "fbe9af08",
+  "text": "¡Ya tengo las seis!"
+ },
+ {
+  "id": "223b9d07",
+  "text": "¡Ya tengo las seis! Hay una casilla con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "090c9094",
+  "text": "¡Ya tengo las seis! Hay 2 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "dd1d8491",
+  "text": "¡Ya tengo las seis! Hay 3 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "85461af2",
+  "text": "¡Ya tengo las seis! Hay 4 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "a10ce7e7",
+  "text": "¡Ya tengo las seis! Hay 5 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "1f0fb9d0",
+  "text": "¡Ya tengo las seis! Hay 6 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "e0e5c7fd",
+  "text": "¡Ya tengo las seis! Hay 7 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "f0a416ae",
+  "text": "¡Ya tengo las seis! Hay 8 casillas con interrogación: tócala y elige su color."
+ },
+ {
+  "id": "c38068e6",
+  "text": "Mira la cara delantera. ¿Se ve así?"
+ },
+ {
+  "id": "d56b04a8",
+  "text": "Mira la cara de arriba. ¿Se ve así?"
+ },
+ {
+  "id": "c8401115",
+  "text": "Elige una cara y ponla mirando hacia ti, con el cubo recto."
+ },
+ {
+  "id": "566e7d78",
+  "text": "Gira el cubo entero hacia la izquierda, como en el dibujo. La cara de la derecha queda delante."
+ },
+ {
+  "id": "f48ad979",
+  "text": "Otra vez: gira el cubo entero hacia la izquierda."
+ },
+ {
+  "id": "acc936df",
+  "text": "Y otra vez más: gira el cubo entero hacia la izquierda."
+ },
+ {
+  "id": "92c48647",
+  "text": "Gira hacia la izquierda una vez más y luego inclina el cubo hacia ti: la cara de arriba mira hacia ti."
+ },
+ {
+  "id": "8ec8b4ed",
+  "text": "Ahora inclina el cubo hacia atrás dos veces, hasta que la cara de abajo mire hacia ti."
+ },
+ {
+  "id": "0f8b0550",
+  "text": "Sujeta el cubo con el centro blanco mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "6968e5cd",
+  "text": "Sujeta el cubo con el centro blanco mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "25aba69e",
+  "text": "Sujeta el cubo con el centro blanco mirando hacia ti y el centro azul arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "a11bd7c6",
+  "text": "Sujeta el cubo con el centro blanco mirando hacia ti y el centro verde arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "00b85fe2",
+  "text": "Sujeta el cubo con el centro amarillo mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "3ce0acdb",
+  "text": "Sujeta el cubo con el centro amarillo mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "9524127c",
+  "text": "Sujeta el cubo con el centro amarillo mirando hacia ti y el centro azul arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "879c8774",
+  "text": "Sujeta el cubo con el centro amarillo mirando hacia ti y el centro verde arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "bd3a6b50",
+  "text": "Sujeta el cubo con el centro rojo mirando hacia ti y el centro blanco arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "ed7f42da",
+  "text": "Sujeta el cubo con el centro rojo mirando hacia ti y el centro amarillo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "2846c007",
+  "text": "Sujeta el cubo con el centro rojo mirando hacia ti y el centro azul arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "65b1a815",
+  "text": "Sujeta el cubo con el centro rojo mirando hacia ti y el centro verde arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "cb66105f",
+  "text": "Sujeta el cubo con el centro naranja mirando hacia ti y el centro blanco arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "c7684595",
+  "text": "Sujeta el cubo con el centro naranja mirando hacia ti y el centro amarillo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "c3c15df0",
+  "text": "Sujeta el cubo con el centro naranja mirando hacia ti y el centro azul arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "58aba6b0",
+  "text": "Sujeta el cubo con el centro naranja mirando hacia ti y el centro verde arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "2e7382ea",
+  "text": "Sujeta el cubo con el centro azul mirando hacia ti y el centro blanco arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "3fc544b4",
+  "text": "Sujeta el cubo con el centro azul mirando hacia ti y el centro amarillo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "219c853b",
+  "text": "Sujeta el cubo con el centro azul mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "8b30f048",
+  "text": "Sujeta el cubo con el centro azul mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "e7b9c168",
+  "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro blanco arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "c120e472",
+  "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro amarillo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "b2db1139",
+  "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "69b54662",
+  "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "8498705c",
+  "text": "Sujeta el cubo con el centro negro mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "9bca5851",
+  "text": "Sujeta el cubo con el centro negro mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "30c4363a",
+  "text": "Sujeta el cubo con el centro negro mirando hacia ti y el centro azul arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "0b74796a",
+  "text": "Sujeta el cubo con el centro negro mirando hacia ti y el centro verde arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "10d94850",
+  "text": "Sujeta el cubo con el centro rojo mirando hacia ti y el centro negro arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "686cb659",
+  "text": "Sujeta el cubo con el centro naranja mirando hacia ti y el centro negro arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "4524da1e",
+  "text": "Sujeta el cubo con el centro azul mirando hacia ti y el centro negro arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "2752e548",
+  "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro negro arriba. No lo gires entero: solo moveremos una parte cada vez."
+ }
+]
