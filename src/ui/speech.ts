@@ -9,21 +9,23 @@
 import { TEST_PHRASE, phraseId } from './phrases';
 
 const KEY = 'rubik-kids-audio';
-export interface AudioSettings { enabled: boolean; volume: number; voiceURI?: string; pitch?: number }
+export interface AudioSettings { enabled: boolean; volume: number }
 
 export function loadAudio(): AudioSettings {
-  try { return { enabled: true, volume: 1, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { enabled: true, volume: 1 }; }
+  try {
+    const { enabled = true, volume = 1 } = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return { enabled, volume };
+  } catch { return { enabled: true, volume: 1 }; }
 }
 export function saveAudio(a: AudioSettings) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* */ } }
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
 let voice: SpeechSynthesisVoice | null = null;
-let chosenURI: string | undefined;
-let pitch = 1.1;
+const pitch = 1.1;
 
 /** Voces en español del dispositivo, las más naturales primero. */
-export function spanishVoices(): SpeechSynthesisVoice[] {
+function spanishVoices(): SpeechSynthesisVoice[] {
   if (!synth) return [];
   // Las voces "de red" o marcadas como naturales/mejoradas suenan mucho menos robóticas.
   const score = (v: SpeechSynthesisVoice) =>
@@ -33,18 +35,14 @@ export function spanishVoices(): SpeechSynthesisVoice[] {
 }
 function pickVoice() {
   const vs = spanishVoices();
-  voice = (chosenURI && vs.find((v) => v.voiceURI === chosenURI)) || vs[0] || null;
-}
-function applySettings(a: AudioSettings) {
-  pitch = a.pitch ?? 1.1;
-  if (a.voiceURI !== chosenURI) { chosenURI = a.voiceURI; pickVoice(); }
+  voice = vs[0] || null;
 }
 if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
 
 /* ---------- Voz grabada con IA (public/voz/*.mp3) ----------
  * Todas las frases se graban de antemano con una voz de IA (scripts/gen-voice.py). Si una frase tiene audio
  * se reproduce; si no (o si el adulto elige una voz del dispositivo en ⚙️), se usa la síntesis del navegador.
- * voiceURI vacío = voz grabada; 'device' = voz del dispositivo automática; otro = esa voz del dispositivo. */
+ * Hay una sola voz: la grabada. La del dispositivo solo es el respaldo y se elige sola. */
 let clips: Set<string> | null = null;
 let clipVoice = '';
 const player = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -55,7 +53,7 @@ if (player && typeof fetch !== 'undefined') {
   }).catch(() => { /* sin audios: se usa la voz del dispositivo */ });
 }
 export const recordedVoiceAvailable = () => !!clips;
-const clipFor = (text: string, a: AudioSettings) => (!a.voiceURI && clips?.has(phraseId(text)) ? `voz/${phraseId(text)}.mp3` : null);
+const clipFor = (text: string, _a?: AudioSettings) => (clips?.has(phraseId(text)) ? `voz/${phraseId(text)}.mp3` : null);
 
 // Medio segundo de silencio para "desbloquear" el reproductor dentro del primer toque (iPhone).
 const SILENT = (() => {
@@ -150,7 +148,6 @@ if ((synth || player) && typeof window !== 'undefined') {
 
 export function speak(text: string, a: AudioSettings, force = false) {
   if (!a.enabled && !force) return;
-  applySettings(a);
   const clip = clipFor(text, a);
   if (clip) {
     pending = null;
@@ -167,7 +164,6 @@ export function speak(text: string, a: AudioSettings, force = false) {
 
 /** Para el botón "Probar la voz": se llama directamente desde el toque. */
 export function testVoice(a: AudioSettings): string {
-  applySettings(a);
   const clip = clipFor(TEST_PHRASE, a);
   if (clip) {
     audioUnlocked = true;
