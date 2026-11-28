@@ -21,6 +21,8 @@ export interface CubeViewProps {
   wholeTurns?: Rot[];
   pulseFace?: Face | null;
   pulseFacelets?: number[];
+  /** Casillas que brillan (sin cambiar de color) y crecen un poco: para señalar piezas al explicar. */
+  glowFacelets?: number[];
   orbit?: boolean;
   view?: 'teach' | 'front';
   spin?: boolean;
@@ -157,6 +159,14 @@ export default function CubeView(props: CubeViewProps) {
       const isFace = p.pulseFace === f.face;
       mat.emissive.setRGB(isFace ? 0.25 * pulse : 0, isFace ? 0.25 * pulse : 0, isFace ? 0.25 * pulse : 0);
       if (isErr) mat.emissive.setRGB(0.9 * pulse, 0.1 * pulse, 0.5 * pulse);
+      const glow = !!p.glowFacelets?.includes(i);
+      if (glow) {
+        // Brillo: se ilumina con su propio color (más un poco de blanco), así no cambia de tono.
+        const c = mat.color;
+        mat.emissive.setRGB((c.r * 0.55 + 0.12) * pulse, (c.g * 0.55 + 0.12) * pulse, (c.b * 0.55 + 0.12) * pulse);
+      }
+      const k = glow ? 1 + 0.1 * pulse : 1;
+      a.stickers[i].scale.set(k, k, 1);
     });
     // Giros de cubo entero (guía de escaneo)
     const base = new THREE.Quaternion();

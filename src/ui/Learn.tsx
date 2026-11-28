@@ -33,7 +33,7 @@ export default function Learn({ say, onBack }: { say: (t: string, force?: boolea
       </div>
       <h2>{l.emoji} {l.title}</h2>
       <CubeView key={i} colors={l.scrambled ? mixed : solved} spin={!l.demo} orbit
-        demo={l.demo ? { ...l.demo, playKey, paused: false } : null} pulseFacelets={pulse}
+        demo={l.demo ? { ...l.demo, playKey, paused: false } : null} glowFacelets={pulse}
         view={l.demo ? 'teach' : 'front'} className="cube-view big" />
       <div className="say">
         <p className="lead">{text}</p>
