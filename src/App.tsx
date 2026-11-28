@@ -55,6 +55,7 @@ export default function App() {
     update({ phase });
   };
   const back = () => {
+    if (showSettings) { setShowSettings(false); return; }
     if (s.phase === 'scan' && s.mode === 'manual' && s.scanStep > 0) { stopSpeaking(); update({ scanStep: s.scanStep - 1 }); return; }
     go(BACK[s.phase]);
   };
@@ -62,7 +63,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        {s.phase === 'welcome'
+        {s.phase === 'welcome' && !showSettings
           ? <div className="brand"><span className="logo">🧩</span> Rubik Kids</div>
           : (
             <div className="nav-actions">
@@ -75,29 +76,40 @@ export default function App() {
             onClick={() => { if (audio.enabled) stopSpeaking(); setAudio({ ...audio, enabled: !audio.enabled }); }}>
             {audio.enabled ? '🔊' : '🔇'}
           </button>
-          <button className="icon-btn" aria-label="Ajustes para adultos" onClick={() => setShowSettings(!showSettings)}>⚙️</button>
+          <button className="icon-btn" aria-label="Ajustes para adultos" onClick={() => { stopSpeaking(); setShowSettings(!showSettings); }}>⚙️</button>
         </div>
       </header>
-      {showSettings && (
-        <div className="settings">
-          <label>Volumen de la voz
-            <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
-          </label>
-          <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>🔊 Probar la voz</button>
-          <p className="small">Voz de IA generada con Piper (voz «sharvard», datos de la Universidad de Edimburgo, licencia CC BY 3.0).</p>
-          {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
-          <div className="row">
-            <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Cubo con blanco</button>
-            <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Cubo con negro</button>
-          </div>
-          <LevelPick level={level} setLevel={setLevel} />
-          {level === 3 && <button className="btn" onClick={() => resetLearned()}>🔤 Volver a enseñar todas las letras</button>}
-          <p className="small">El vídeo de la cámara se analiza en este dispositivo y no se graba, no se guarda ni se envía. Solo se guarda el progreso aquí, sin cuenta.</p>
-          <button className="btn" onClick={() => { clearSession(); setS(newSession()); setShowSettings(false); }}>Empezar de cero</button>
-        </div>
-      )}
       <main>
-        <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} level={level} setLevel={setLevel} />
+        {showSettings ? (
+          <section className="screen settings-screen">
+            <h2>⚙️ Ajustes</h2>
+            <div className="settings-group">
+              <h3>🔊 Sonido</h3>
+              <div className="row">
+                <button className={`btn ${audio.enabled ? 'chosen' : ''}`} onClick={() => setAudio({ ...audio, enabled: true })}>🔊 Voz activada</button>
+                <button className={`btn ${!audio.enabled ? 'chosen' : ''}`} onClick={() => { stopSpeaking(); setAudio({ ...audio, enabled: false }); }}>🔇 Sin voz</button>
+              </div>
+              <label>Volumen
+                <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
+              </label>
+              <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>▶️ Probar la voz</button>
+              {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
+            </div>
+            <div className="settings-group">
+              <h3>🧊 Mi cubo</h3>
+              <p className="small">Además de amarillo, rojo, naranja, azul y verde, mi cubo tiene…</p>
+              <div className="row">
+                <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Blanco</button>
+                <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Negro</button>
+              </div>
+            </div>
+            <div className="settings-group about">
+              <p className="small">🔒 El vídeo de la cámara se analiza en este dispositivo: no se graba, no se guarda ni se envía. El progreso se guarda solo aquí, sin cuenta.</p>
+              <p className="small">🎙️ Voz de IA generada con Piper (voz «sharvard», datos de la Universidad de Edimburgo, licencia CC BY 3.0).</p>
+            </div>
+            <button className="btn big primary" onClick={() => go('welcome')}>🏠 Volver al inicio</button>
+          </section>
+        ) : <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} level={level} setLevel={setLevel} />}
       </main>
     </div>
   );
@@ -546,6 +558,7 @@ function LettersCard({ onClose }: { onClose: () => void }) {
         <p>Si la letra lleva una rayita (<b>R′</b>), se llama <b>prima</b> y se gira <b>hacia el otro lado</b>.</p>
         <p className="small">Las letras vienen del inglés y las usan los que resuelven el cubo en todo el mundo.</p>
         <button className="btn big primary" onClick={onClose}>¡Entendido!</button>
+        <button className="btn link" onClick={() => { if (confirm('¿Volver a enseñar todas las letras desde el principio? Las animaciones volverán a salir en todos los giros.')) { resetLearned(); onClose(); } }}>Volver a enseñar todas las letras</button>
       </div>
     </div>
   );

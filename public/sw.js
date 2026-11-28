@@ -1,9 +1,9 @@
 // Service worker mínimo: guarda en caché los archivos de la app (mismo origen) para funcionar con conexión irregular.
 // Nunca se cachean ni se envían fotos: la cámara se procesa en memoria.
-const CACHE = 'rubik-kids-v1';
+const CACHE = 'rubik-kids-v2';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'])));
   self.skipWaiting();
 });
 

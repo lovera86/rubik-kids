@@ -337,3 +337,10 @@ h2, h3 { color: #fff; }
 @keyframes float { 50% { transform: translateY(-8px); } }
 @media (max-width: 420px) { .space-deco { width: 92px; height: 92px; top: 0; right: -4px; } .planet { inset: 22px; } .rocket { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .space-deco, .orbit { animation: none; } }
+
+/* Pantalla de ajustes: grupos ordenados */
+.settings-screen { gap: 12px; }
+.settings-group { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.settings-group h3 { margin: 0; font-size: 1.15rem; }
+.settings-group label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.settings-group.about { background: transparent; border-style: dashed; }
