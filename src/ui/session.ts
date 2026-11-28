@@ -64,3 +64,9 @@ export function clearSession() { try { localStorage.removeItem(KEY); } catch { /
 const NKEY = 'rubik-kids-neutral';
 export function loadNeutral(): Neutral { try { return localStorage.getItem(NKEY) === 'black' ? 'black' : 'white'; } catch { return 'white'; } }
 export function saveNeutral(n: Neutral) { try { localStorage.setItem(NKEY, n); } catch { /* */ } }
+
+/** Nivel: 1 = se comprueba cada paso ("¿Se ve así?"); 2 = sin comprobación, se pasa al siguiente giro. */
+export type Level = 1 | 2;
+const LKEY = 'rubik-kids-level';
+export function loadLevel(): Level { try { return localStorage.getItem(LKEY) === '2' ? 2 : 1; } catch { return 1; } }
+export function saveLevel(l: Level) { try { localStorage.setItem(LKEY, String(l)); } catch { /* */ } }

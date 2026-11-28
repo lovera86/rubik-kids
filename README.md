@@ -25,7 +25,8 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 5. **Solver**: Kociemba de dos fases (librería `cubejs`) en un Web Worker. La solución **se verifica con nuestro propio motor** antes de enseñarla. Si el estado es imposible o no se puede verificar, pide revisar las fotos y no inventa pasos.
 6. **Cómo sujetar el cubo**: "centro X hacia ti, centro Y arriba". El cubo no se vuelve a girar entero; todas las capas se ven desde esa posición.
 7. **Un cuarto de vuelta por pantalla**: capa resaltada (el resto atenuado), flecha curva, mano que gira con la capa, animación lenta en bucle con pausa, frase corta con voz, y los botones VER OTRA VEZ, YA LO HE HECHO y NECESITO AYUDA. Las medias vueltas se parten en dos pasos ("¡Otra vez igual!"). Los pasos se agrupan en misiones de 5, que se muestran como estrellas.
-8. **Comprobación tras "Ya lo he hecho"**:
+8. **Niveles** (se eligen en la pantalla de inicio o en ⚙️): en el **nivel 1** se comprueba cada giro; en el **nivel 2** no se pregunta nada y "Ya lo he hecho" pasa directamente al siguiente giro ("Necesito ayuda" sigue disponible).
+9. **Comprobación tras "Ya lo he hecho"** (nivel 1):
    - comprobación guiada: "¿Se ve así la cara delantera?" con los 9 colores esperados. Para la capa de atrás se mira la cara de arriba, porque la de delante no cambia;
    - comprobación real opcional con la cámara: compara la cara fotografiada con lo esperado y diagnostica si el giro estaba bien, si no se hizo o qué otro giro se hizo (`src/core/recovery.ts`).
 9. **Recuperación sin empezar de cero**:

@@ -159,3 +159,8 @@ button.sticker:active { transform: scale(0.94); }
 @keyframes doubtpulse { 50% { outline-color: #b45309; } }
 .thumb .face-grid.md { width: 120px; padding: 5px; gap: 4px; border-radius: 12px; }
 .thumb .sticker.md { font-size: 1rem; border-radius: 6px; width: 100%; }
+.level-pick { display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(100%, 380px); margin: 0 auto; }
+.level-pick .row { width: 100%; }
+.level-pick .btn { white-space: nowrap; }
+.level-pick .row { justify-content: center; }
+.level-pick .small { margin: 0; text-align: center; max-width: 34ch; }

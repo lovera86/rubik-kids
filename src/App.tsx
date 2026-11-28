@@ -10,7 +10,7 @@ import { Instruction, missionCount, translateSolution } from './core/translator'
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
 import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/videoScan';
-import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
+import { Level, SCAN_STEPS, Session, baseTurnsFor, clearSession, loadLevel, loadNeutral, loadSession, newSession, saveLevel, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
 import { checkPhrase, holdText, manualScanSay, videoCountPhrase } from './ui/phrases';
@@ -36,6 +36,8 @@ export default function App() {
   const [neutral, setNeutralState] = useState<Neutral>(() => { const n = loadNeutral(); applyNeutral(n); return n; });
   const setNeutral = (n: Neutral) => { applyNeutral(n); saveNeutral(n); setNeutralState(n); };
   useEffect(() => { document.documentElement.dataset.neutral = neutral; }, [neutral]);
+  const [level, setLevelState] = useState<Level>(loadLevel);
+  const setLevel = (l: Level) => { saveLevel(l); setLevelState(l); };
 
   useEffect(() => { warmUpSolver(); }, []);
   useEffect(() => { if (s.phase !== 'welcome') saveSession(s); }, [s]);
@@ -68,12 +70,13 @@ export default function App() {
             <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Cubo con blanco</button>
             <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Cubo con negro</button>
           </div>
+          <LevelPick level={level} setLevel={setLevel} />
           <p className="small">El vídeo de la cámara se analiza en este dispositivo y no se graba, no se guarda ni se envía. Solo se guarda el progreso aquí, sin cuenta.</p>
           <button className="btn" onClick={() => { clearSession(); setS(newSession()); setShowSettings(false); }}>Empezar de cero</button>
         </div>
       )}
       <main>
-        <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} />
+        <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} level={level} setLevel={setLevel} />
       </main>
     </div>
   );
@@ -83,6 +86,7 @@ interface ScreenProps {
   s: Session; setS: React.Dispatch<React.SetStateAction<Session>>; update: (p: Partial<Session>) => void;
   say: (t: string, force?: boolean) => void; saved: Session | null;
   neutral: Neutral; setNeutral: (n: Neutral) => void;
+  level: Level; setLevel: (l: Level) => void;
 }
 
 function Screen(p: ScreenProps) {
@@ -101,7 +105,19 @@ function Screen(p: ScreenProps) {
 }
 
 /* ---------------- 3.1 Inicio ---------------- */
-function Welcome({ update, say, saved, setS }: ScreenProps) {
+function LevelPick({ level, setLevel }: { level: Level; setLevel: (l: Level) => void }) {
+  return (
+    <div className="level-pick">
+      <div className="row">
+        <button className={`btn ${level === 1 ? 'chosen' : ''}`} onClick={() => setLevel(1)}>⭐ Nivel 1</button>
+        <button className={`btn ${level === 2 ? 'chosen' : ''}`} onClick={() => setLevel(2)}>⭐⭐ Nivel 2</button>
+      </div>
+      <p className="small">{level === 1 ? 'Después de cada giro comprobamos juntos si el cubo se ve bien.' : 'Sin comprobar: al decir "Ya lo he hecho" pasamos directamente al siguiente giro.'}</p>
+    </div>
+  );
+}
+
+function Welcome({ update, say, saved, setS, level, setLevel }: ScreenProps) {
   const canResume = saved && ['hold', 'teach', 'check', 'help', 'review', 'scan'].includes(saved.phase);
   useEffect(() => { say('¡Vamos a resolver tu cubo!'); }, []);
   return (
@@ -109,6 +125,7 @@ function Welcome({ update, say, saved, setS }: ScreenProps) {
       <CubeView colors={SOLVED_COLORS} spin view="front" className="cube-view hero" />
       <h1>¡Vamos a resolver tu cubo!</h1>
       <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: 'scan-intro' })}>EMPEZAR</button>
+      <LevelPick level={level} setLevel={setLevel} />
       {canResume && (
         <button className="btn big" onClick={() => setS({ ...saved!, phase: saved!.phase === 'check' || saved!.phase === 'help' ? 'teach' : saved!.phase })}>
           ⏯️ Seguir donde lo dejé
@@ -407,7 +424,7 @@ function Progress({ s }: { s: Session }) {
   );
 }
 
-function Teach({ s, update, say }: ScreenProps) {
+function Teach({ s, update, say, level }: ScreenProps) {
   const ins: Instruction | undefined = s.plan[s.step];
   const [playKey, setPlayKey] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -428,7 +445,7 @@ function Teach({ s, update, say }: ScreenProps) {
         <button className="btn big" onClick={() => { setPlayKey(playKey + 1); setPaused(false); say(ins.phrase); }}>🔁 VER OTRA VEZ</button>
         <button className="btn big" aria-label={paused ? 'Seguir la animación' : 'Pausar la animación'} onClick={() => setPaused(!paused)}>{paused ? '▶️' : '⏸️'}</button>
       </div>
-      <button className="btn huge primary" onClick={() => update({ phase: 'check' })}>✅ YA LO HE HECHO</button>
+      <button className="btn huge primary" onClick={() => update(level === 2 ? advance(s) : { phase: 'check' })}>✅ YA LO HE HECHO</button>
       <button className="btn big help" onClick={() => update({ phase: 'help' })}>🙋 NECESITO AYUDA</button>
     </section>
   );
