@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './icons';
 import { Solve, average, best, formatTime, loadTimes, randomScramble, saveTimes } from './times';
 
 type State = 'ready' | 'running' | 'stopped';
@@ -61,13 +62,13 @@ export default function Timer({ say, onBack }: { say: (t: string, force?: boolea
 
   return (
     <section className="screen timer">
-      <h2>⏱️ Cronómetro</h2>
+      <h2><Icon name="timer" /> Cronómetro</h2>
       {state === 'stopped' ? (
         <div className={`timer-result ${record ? 'record' : ''}`}>
-          {record && <div className="record-badge">🏆 ¡Nuevo récord!</div>}
+          {record && <div className="record-badge"><Icon name="trophy" /> ¡Nuevo récord!</div>}
           <div className="timer-big">{formatTime(elapsed)}</div>
           <div className="row">
-            <button className="btn huge primary" onClick={again}>🔁 Otra vez</button>
+            <button className="btn huge primary" onClick={again}><Icon name="replay" /> Otra vez</button>
           </div>
           <button className="btn link" onClick={discardLast}>No lo he terminado: no cuenta</button>
         </div>
@@ -77,9 +78,9 @@ export default function Timer({ say, onBack }: { say: (t: string, force?: boolea
           <details className="scramble">
             <summary>¿Quieres mezclarlo con letras, como los mayores?</summary>
             <p className="scramble-moves">{scramble.join('  ')}</p>
-            <button className="btn small" onClick={() => setScramble(randomScramble())}>🎲 Otra mezcla</button>
+            <button className="btn small" onClick={() => setScramble(randomScramble())}><Icon name="dice" /> Otra mezcla</button>
           </details>
-          <button className="btn timer-go" onClick={go}>▶️ ¡YA!</button>
+          <button className="btn timer-go" onClick={go}>¡YA!</button>
         </>
       )}
       <div className="timer-stats">
@@ -93,12 +94,12 @@ export default function Timer({ say, onBack }: { say: (t: string, force?: boolea
             <li key={t.n} className={t.ms === b ? 'best' : ''}>
               <span>#{t.n}</span><b>{formatTime(t.ms)}</b>
               <small>{new Date(t.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} {new Date(t.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</small>
-              {t.ms === b && <span aria-label="mejor tiempo">🏆</span>}
+              {t.ms === b && <span aria-label="mejor tiempo" className="best-ico"><Icon name="trophy" /></span>}
             </li>
           ))}
         </ol>
       )}
-      <button className="btn" onClick={onBack}>⬅️ Volver al inicio</button>
+      <button className="btn" onClick={onBack}><Icon name="home" /> Volver al inicio</button>
       {times.length > 0 && <button className="btn link" onClick={clearAll}>Borrar todos los tiempos</button>}
     </section>
   );

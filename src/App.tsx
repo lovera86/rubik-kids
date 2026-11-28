@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CubeView from './render/CubeView';
+import PlayCube, { PlayCubeHandle } from './render/PlayCube';
 import Camera from './ui/Camera';
 import Timer from './ui/Timer';
 import Learn from './ui/Learn';
+import { Icon, IconDefs, Rocket, Star } from './ui/icons';
 import { ColorPicker, FaceGrid, Net, Palette, SpeakButton, Sticker } from './ui/widgets';
 import { COLORS, COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
 import { FACES, Face } from './core/geometry';
@@ -62,52 +64,53 @@ export default function App() {
 
   return (
     <div className="app">
+      <IconDefs />
       <header className="top">
         {s.phase === 'welcome' && !showSettings
-          ? <div className="brand"><span className="logo">🧩</span> Rubik Kids</div>
+          ? <div className="brand"><span className="logo"><Icon name="cube" /></span> Rubik Kids</div>
           : (
             <div className="nav-actions">
-              <button className="icon-btn" aria-label="Atrás" onClick={back}>⬅️</button>
-              <button className="icon-btn" aria-label="Ir al inicio" onClick={() => go('welcome')}>🏠</button>
+              <button className="icon-btn" aria-label="Atrás" onClick={back}><Icon name="back" /></button>
+              <button className="icon-btn" aria-label="Ir al inicio" onClick={() => go('welcome')}><Icon name="home" /></button>
             </div>
           )}
         <div className="top-actions">
           <button className="icon-btn" aria-label={audio.enabled ? 'Quitar la voz' : 'Poner la voz'}
             onClick={() => { if (audio.enabled) stopSpeaking(); setAudio({ ...audio, enabled: !audio.enabled }); }}>
-            {audio.enabled ? '🔊' : '🔇'}
+            {audio.enabled ? <Icon name="sound" /> : <Icon name="mute" />}
           </button>
-          <button className="icon-btn" aria-label="Ajustes para adultos" onClick={() => { stopSpeaking(); setShowSettings(!showSettings); }}>⚙️</button>
+          <button className="icon-btn" aria-label="Ajustes para adultos" onClick={() => { stopSpeaking(); setShowSettings(!showSettings); }}><Icon name="gear" /></button>
         </div>
       </header>
       <main>
         {showSettings ? (
           <section className="screen settings-screen">
-            <h2>⚙️ Ajustes</h2>
+            <h2><Icon name="gear" /> Ajustes</h2>
             <div className="settings-group">
-              <h3>🔊 Sonido</h3>
+              <h3><Icon name="sound" /> Sonido</h3>
               <div className="row">
-                <button className={`btn ${audio.enabled ? 'chosen' : ''}`} onClick={() => setAudio({ ...audio, enabled: true })}>🔊 Voz activada</button>
-                <button className={`btn ${!audio.enabled ? 'chosen' : ''}`} onClick={() => { stopSpeaking(); setAudio({ ...audio, enabled: false }); }}>🔇 Sin voz</button>
+                <button className={`btn ${audio.enabled ? 'chosen' : ''}`} onClick={() => setAudio({ ...audio, enabled: true })}><Icon name="sound" /> Voz activada</button>
+                <button className={`btn ${!audio.enabled ? 'chosen' : ''}`} onClick={() => { stopSpeaking(); setAudio({ ...audio, enabled: false }); }}><Icon name="mute" /> Sin voz</button>
               </div>
               <label>Volumen
                 <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
               </label>
-              <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>▶️ Probar la voz</button>
+              <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}><Icon name="play" /> Probar la voz</button>
               {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
             </div>
             <div className="settings-group">
-              <h3>🧊 Mi cubo</h3>
+              <h3><Icon name="cube" /> Mi cubo</h3>
               <p className="small">Además de amarillo, rojo, naranja, azul y verde, mi cubo tiene…</p>
               <div className="row">
-                <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}>⬜ Blanco</button>
-                <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}>⬛ Negro</button>
+                <button className={`btn ${neutral === 'white' ? 'chosen' : ''}`} onClick={() => setNeutral('white')}><span className="swatch-dot white" /> Blanco</button>
+                <button className={`btn ${neutral === 'black' ? 'chosen' : ''}`} onClick={() => setNeutral('black')}><span className="swatch-dot black" /> Negro</button>
               </div>
             </div>
             <div className="settings-group about">
-              <p className="small">🔒 El vídeo de la cámara se analiza en este dispositivo: no se graba, no se guarda ni se envía. El progreso se guarda solo aquí, sin cuenta.</p>
-              <p className="small">🎙️ Voz de IA generada con Piper (voz «sharvard», datos de la Universidad de Edimburgo, licencia CC BY 3.0).</p>
+              <p className="small"><Icon name="lock" /> El vídeo de la cámara se analiza en este dispositivo: no se graba, no se guarda ni se envía. El progreso se guarda solo aquí, sin cuenta.</p>
+              <p className="small"><Icon name="mic" /> Voz de IA generada con Piper (voz «sharvard», datos de la Universidad de Edimburgo, licencia CC BY 3.0).</p>
             </div>
-            <button className="btn big primary" onClick={() => go('welcome')}>🏠 Volver al inicio</button>
+            <button className="btn big primary" onClick={() => go('welcome')}><Icon name="home" /> Volver al inicio</button>
           </section>
         ) : <Screen key={neutral} s={s} setS={setS} update={update} say={say} saved={saved} neutral={neutral} setNeutral={setNeutral} level={level} setLevel={setLevel} />}
       </main>
@@ -149,11 +152,11 @@ function Screen(p: ScreenProps) {
 function LevelPick({ level, setLevel }: { level: Level; setLevel: (l: Level) => void }) {
   return (
     <div className="level-pick">
-      <div className="row">
+      <span className="level-label">Nivel</span>
+      <div className="level-seg" role="radiogroup" aria-label="Nivel">
         {([1, 2, 3, 4] as Level[]).map((l) => (
-          <button key={l} className={`btn level-btn ${level === l ? 'chosen' : ''}`} onClick={() => setLevel(l)}>
-            <span>{'⭐'.repeat(l)}</span><span>Nivel {l}</span>
-          </button>
+          <button key={l} role="radio" aria-checked={level === l} aria-label={`Nivel ${l}`}
+            className={`seg ${level === l ? 'on' : ''}`} onClick={() => setLevel(l)}>{l}</button>
         ))}
       </div>
       <p className="small">{{
@@ -169,20 +172,32 @@ function LevelPick({ level, setLevel }: { level: Level; setLevel: (l: Level) => 
 function Welcome({ update, say, saved, setS, level, setLevel }: ScreenProps) {
   const canResume = saved && ['hold', 'teach', 'check', 'help', 'review', 'scan'].includes(saved.phase);
   useEffect(() => { say('¡Vamos a resolver tu cubo!'); }, []);
+  const cube = useRef<PlayCubeHandle>(null);
+  const [touched, setTouched] = useState(false);
+  const [party, setParty] = useState(0);
   return (
     <section className="screen center welcome">
       <div className="space-deco" aria-hidden>
         <div className="planet"><div className="planet-ring" /></div>
-        <div className="orbit"><span className="rocket">🚀</span></div>
+        <div className="orbit"><Rocket className="rocket" /></div>
       </div>
-      <CubeView colors={SOLVED_COLORS} spin view="front" className="cube-view hero" />
+      <PlayCube ref={cube} className="cube-view hero play" onInteract={() => setTouched(true)}
+        onSolved={() => { setParty((n) => n + 1); say('¡Lo has conseguido! ¡Has resuelto tu Rubik!', true); }} />
+      <div className="play-bar">
+        <button className="btn small" onClick={() => { setTouched(true); cube.current?.scramble(); }}><Icon name="shuffle" /> Mezclar</button>
+        <span className="play-hint">{touched ? '' : 'Arrastra una cara para girarla'}</span>
+        <button className="btn small" onClick={() => cube.current?.reset()}><Icon name="replay" /> Ordenar</button>
+      </div>
+      {party > 0 && (
+        <div key={party} className="confetti" aria-hidden>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.15}s`, background: ['#e0262f', '#ffd400', '#1f6fe0', '#16a34a', '#ff8a00', '#d6249f'][i % 6] }} />)}</div>
+      )}
       <h1>¡Vamos a resolver tu cubo!</h1>
-      <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: level === 4 ? 'timer' : 'scan-intro' })}>{level === 4 ? '⏱️ CRONÓMETRO' : 'EMPEZAR'}</button>
+      <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: level === 4 ? 'timer' : 'scan-intro' })}>{level === 4 ? <><Icon name="timer" /> CRONÓMETRO</> : 'EMPEZAR'}</button>
       <LevelPick level={level} setLevel={setLevel} />
-      <button className="btn big learn-btn" onClick={() => update({ phase: 'learn' })}>📘 ¿Cómo funciona el cubo?</button>
+      <button className="btn big learn-btn" onClick={() => update({ phase: 'learn' })}><Icon name="book" /> ¿Cómo funciona el cubo?</button>
       {canResume && (
         <button className="btn big" onClick={() => setS({ ...saved!, phase: saved!.phase === 'check' || saved!.phase === 'help' ? 'teach' : saved!.phase })}>
-          ⏯️ Seguir donde lo dejé
+          <Icon name="play" /> Seguir donde lo dejé
         </button>
       )}
     </section>
@@ -202,13 +217,13 @@ function ScanIntro({ s, update, say, neutral, setNeutral }: ScreenProps) {
       <div className="neutral-pick">
         <p className="small">Tu cubo tiene, además de amarillo, rojo, naranja, azul y verde…</p>
         <div className="row">
-          <button className={`btn big ${neutral === 'white' ? 'chosen' : ''}`} aria-pressed={neutral === 'white'} onClick={() => setNeutral('white')}>⬜ Blanco</button>
-          <button className={`btn big ${neutral === 'black' ? 'chosen' : ''}`} aria-pressed={neutral === 'black'} onClick={() => setNeutral('black')}>⬛ Negro</button>
+          <button className={`btn big ${neutral === 'white' ? 'chosen' : ''}`} aria-pressed={neutral === 'white'} onClick={() => setNeutral('white')}><span className="swatch-dot white" /> Blanco</button>
+          <button className={`btn big ${neutral === 'black' ? 'chosen' : ''}`} aria-pressed={neutral === 'black'} onClick={() => setNeutral('black')}><span className="swatch-dot black" /> Negro</button>
         </div>
       </div>
-      <div className="note">🎥 Usaremos la cámara solo para ver los colores. El vídeo se mira aquí y <b>no se graba, no se guarda ni se envía</b>.</div>
-      <button className="btn huge primary" onClick={() => start('video')}>🎥 Usar la cámara</button>
-      <button className="btn big" onClick={() => start('manual')}>🖍️ Pintar los colores a mano</button>
+      <div className="note"><Icon name="camera" /> Usaremos la cámara solo para ver los colores. El vídeo se mira aquí y <b>no se graba, no se guarda ni se envía</b>.</div>
+      <button className="btn huge primary" onClick={() => start('video')}><Icon name="camera" /> Usar la cámara</button>
+      <button className="btn big" onClick={() => start('manual')}><Icon name="pencil" /> Pintar los colores a mano</button>
     </section>
   );
 }
@@ -277,7 +292,7 @@ function VideoScan({ update, say }: ScreenProps) {
       {camError && (
         <div className="note warn">
           {camError}
-          <button className="btn big primary" onClick={() => update({ mode: 'manual', scanStep: 0 })}>🖍️ Pintar a mano</button>
+          <button className="btn big primary" onClick={() => update({ mode: 'manual', scanStep: 0 })}><Icon name="pencil" /> Pintar a mano</button>
         </div>
       )}
       {msg && <div className="note warn">{msg}</div>}
@@ -288,21 +303,21 @@ function VideoScan({ update, say }: ScreenProps) {
             {thumbs.map((t, i) => (
               <div key={i} className="thumb">
                 <FaceGrid colors={t} size="md" doubt={prev.doubt[i]} onTap={(k) => setPick([i, k])} />
-                <button className="icon-btn tiny" aria-label={`Quitar la cara ${i + 1}`} onClick={() => remove(i)}>✕</button>
+                <button className="icon-btn tiny" aria-label={`Quitar la cara ${i + 1}`} onClick={() => remove(i)}><Icon name="close" /></button>
               </div>
             ))}
           </div>
         </>
       )}
-      {problems.length > 0 && <div className="note warn">{problems.map((p, i) => <p key={i}>⚠️ {p}</p>)}</div>}
-      {caps.length === 6 && problems.length === 0 && <div className="note ok">✅ Las 6 caras encajan: 9 casillas de cada color y un cubo posible.</div>}
+      {problems.length > 0 && <div className="note warn">{problems.map((p, i) => <p key={i}><Icon name="warning" /> {p}</p>)}</div>}
+      {caps.length === 6 && problems.length === 0 && <div className="note ok"><Icon name="check" /> Las 6 caras encajan: 9 casillas de cada color y un cubo posible.</div>}
       {caps.length === 6 && (
         <button className={`btn big ${problems.length ? '' : 'primary'}`} disabled={busy} onClick={finish}>
-          {problems.length ? 'Seguir igualmente' : '✅ Están bien, ¡seguimos!'}
+          {problems.length ? 'Seguir igualmente' : <><Icon name="check" /> Están bien, ¡seguimos!</>}
         </button>
       )}
       {pick && <ColorPicker current={thumbs[pick[0]][pick[1]]} onPick={(c) => fixCell(pick[0], pick[1], c)} onClose={() => setPick(null)} />}
-      <button className="btn link" onClick={() => update({ mode: 'manual', scanStep: 0 })}>🖍️ Prefiero pintar los colores a mano</button>
+      <button className="btn link" onClick={() => update({ mode: 'manual', scanStep: 0 })}><Icon name="pencil" /> Prefiero pintar los colores a mano</button>
     </section>
   );
 }
@@ -381,7 +396,7 @@ function Review({ s, setS, update, say }: ScreenProps) {
     <section className="screen">
       <h2>{v.ok ? '¿Es este tu cubo?' : 'Vamos a revisar los colores'}</h2>
       <CubeView colors={colors} orbit pulseFacelets={bad} view="teach" className="cube-view medium" />
-      <p className="small center-text">👆 Mueve el cubo con el dedo para verlo por todos lados.</p>
+      <p className="small center-text"><Icon name="touch" /> Mueve el cubo con el dedo para verlo por todos lados.</p>
       {s.scanNote && v.ok && <div className="note">{s.scanNote}</div>}
       {!v.ok && (
         <div className="note warn">
@@ -393,10 +408,10 @@ function Review({ s, setS, update, say }: ScreenProps) {
       <Net colors={colors} pulse={bad} onTap={setPick} />
       <div className="col">
         <button className="btn huge primary" disabled={!v.ok} onClick={() => update({ phase: 'solving', current: v.faceString!, centers: centersOf(colors) as Record<Face, ColorName> })}>
-          ✅ Sí, es mi cubo
+          <Icon name="check" /> Sí, es mi cubo
         </button>
-        <button className="btn big" onClick={() => say('Toca la casilla que esté mal y elige su color.', true)}>✏️ Quiero corregir un color</button>
-        <button className="btn link" onClick={() => update({ phase: 'scan-intro' })}>📷 Volver a hacer las fotos</button>
+        <button className="btn big" onClick={() => say('Toca la casilla que esté mal y elige su color.', true)}><Icon name="pencil" /> Quiero corregir un color</button>
+        <button className="btn link" onClick={() => update({ phase: 'scan-intro' })}><Icon name="camera" /> Volver a mirar el cubo</button>
       </div>
       {pick !== null && <ColorPicker current={colors[pick]} onPick={(c) => fix(pick, c)} onClose={() => setPick(null)} />}
     </section>
@@ -458,7 +473,7 @@ function Hold({ s, update, say }: ScreenProps) {
         <div><Sticker c={s.centers!.U} size="lg" /><p>Este centro <b>arriba</b></p></div>
       </div>
       <p className="lead">{holdText(s.centers!)} <SpeakButton onClick={() => say(holdText(s.centers!), true)} /></p>
-      <button className="btn huge primary" onClick={() => update({ phase: 'teach' })}>👍 ¡Ya lo tengo así!</button>
+      <button className="btn huge primary" onClick={() => update({ phase: 'teach' })}><Icon name="thumbUp" /> ¡Ya lo tengo así!</button>
     </section>
   );
 }
@@ -471,7 +486,7 @@ function Progress({ s }: { s: Session }) {
   return (
     <div className="progress">
       <div className="stars" aria-label={`Misión ${ins.mission + 1} de ${s.totalMissions}`}>
-        {Array.from({ length: s.totalMissions }, (_, m) => <span key={m} className={m < ins.mission ? 'star on' : m === ins.mission ? 'star now' : 'star'}>★</span>)}
+        {Array.from({ length: s.totalMissions }, (_, m) => <span key={m} className={m < ins.mission ? 'star on' : m === ins.mission ? 'star now' : 'star'}><Star /></span>)}
       </div>
       <div className="mini-dots">{inMission.map((_, i) => <span key={i} className={i < pos ? 'on' : i === pos ? 'now' : ''} />)}</div>
     </div>
@@ -514,7 +529,7 @@ function Teach({ s, update, say, level }: ScreenProps) {
         <div className="move-card" aria-label={`Giro ${token}: ${notationName(ins.face, ins.dir)}`}>
           <span className="move-letter">{token}</span>
           <span className="move-name">{notationName(ins.face, ins.dir)}{ins.repeatOfPrevious ? ' · ¡otra vez!' : ''}</span>
-          <button className="btn small" onClick={openLegend}>🔤 Las letras</button>
+          <button className="btn small" onClick={openLegend}><Icon name="letters" /> Las letras</button>
         </div>
       )}
       {showAnim
@@ -528,18 +543,18 @@ function Teach({ s, update, say, level }: ScreenProps) {
             <SpeakButton onClick={() => say(phrase, true)} />
           </div>
           <div className="row">
-            <button className="btn big" onClick={() => { setPlayKey(playKey + 1); setPaused(false); say(phrase); }}>🔁 VER OTRA VEZ</button>
-            <button className="btn big" aria-label={paused ? 'Seguir la animación' : 'Pausar la animación'} onClick={() => setPaused(!paused)}>{paused ? '▶️' : '⏸️'}</button>
+            <button className="btn big" onClick={() => { setPlayKey(playKey + 1); setPaused(false); say(phrase); }}><Icon name="replay" /> VER OTRA VEZ</button>
+            <button className="btn big" aria-label={paused ? 'Seguir la animación' : 'Pausar la animación'} onClick={() => setPaused(!paused)}>{paused ? <Icon name="play" /> : <Icon name="pause" />}</button>
           </div>
         </>
       ) : (
         <div className="phrase">
           <p>¡Este ya te lo sabes! Haz el giro <b>{token}</b>.</p>
-          <button className="btn big" onClick={() => { setHint(true); setPlayKey(playKey + 1); say(learnPhrase(ins.face, ins.dir, ins.repeatOfPrevious, true)); }}>👀 Pista</button>
+          <button className="btn big" onClick={() => { setHint(true); setPlayKey(playKey + 1); say(learnPhrase(ins.face, ins.dir, ins.repeatOfPrevious, true)); }}><Icon name="eye" /> Pista</button>
         </div>
       )}
-      <button className="btn huge primary" onClick={done}>✅ YA LO HE HECHO</button>
-      <button className="btn big help" onClick={() => update({ phase: 'help' })}>🙋 NECESITO AYUDA</button>
+      <button className="btn huge primary" onClick={done}><Icon name="check" /> YA LO HE HECHO</button>
+      <button className="btn big help" onClick={() => update({ phase: 'help' })}><Icon name="help" /> NECESITO AYUDA</button>
       {legend && <LettersCard onClose={() => setLegend(false)} />}
     </section>
   );
@@ -565,8 +580,8 @@ function LettersCard({ onClose }: { onClose: () => void }) {
 }
 
 function MotionIcon({ motion, face }: { motion: Instruction['motion']; face: Face }) {
-  const arrow = face === 'F' ? (motion === 'right' ? '↻' : '↺') : { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' }[motion];
-  return <span className="motion-icon" aria-hidden>{arrow}</span>;
+  const name = face === 'F' ? (motion === 'right' ? 'rotateCw' : 'rotateCcw') : ({ up: 'up', down: 'down', left: 'back', right: 'forward' } as const)[motion];
+  return <span className="motion-icon" aria-hidden><Icon name={name} /></span>;
 }
 
 /* ---------------- 3.7 Verificación y recuperación ---------------- */
@@ -622,9 +637,9 @@ function Check({ s, update, say }: ScreenProps) {
       {msg && <div className="note warn">{msg}</div>}
       {!cam && (
         <div className="col">
-          <button className="btn huge primary" onClick={() => { say('¡Muy bien!'); update(advance(s)); }}>👍 ¡Sí!</button>
-          <button className="btn big" onClick={() => update({ phase: 'help' })}>👎 No</button>
-          <button className="btn big" onClick={() => { setMsg(null); setCam(true); }}>📷 Comprobar con la cámara</button>
+          <button className="btn huge primary" onClick={() => { say('¡Muy bien!'); update(advance(s)); }}><Icon name="thumbUp" /> ¡Sí!</button>
+          <button className="btn big" onClick={() => update({ phase: 'help' })}><Icon name="thumbDown" /> No</button>
+          <button className="btn big" onClick={() => { setMsg(null); setCam(true); }}><Icon name="camera" /> Comprobar con la cámara</button>
           <button className="btn link" onClick={() => update({ phase: 'teach' })}>← Volver a ver el giro</button>
         </div>
       )}
@@ -638,17 +653,17 @@ function Help({ s, update, say }: ScreenProps) {
   const rescan = () => update({ phase: 'scan-intro', rescan: true, plan: [], step: 0 });
   return (
     <section className="screen">
-      <h2>No pasa nada 💛 ¿Qué ha pasado?</h2>
+      <h2>No pasa nada <Icon name="heart" /> ¿Qué ha pasado?</h2>
       <div className="col">
-        <button className="btn big" onClick={() => update({ phase: 'teach' })}>👀 Quiero ver el giro otra vez</button>
-        <button className="btn big" onClick={() => update({ phase: 'teach' })}>✋ Todavía no lo he girado</button>
+        <button className="btn big" onClick={() => update({ phase: 'teach' })}><Icon name="eye" /> Quiero ver el giro otra vez</button>
+        <button className="btn big" onClick={() => update({ phase: 'teach' })}><Icon name="hand" /> Todavía no lo he girado</button>
         <button className="btn big" onClick={() => {
           const wrong = invertMove(ins.move);
           say('Vale. Lo arreglamos girando hacia el otro lado.');
           update(withCorrection(s, applyMovesStr(s.current!, [wrong]), wrong));
-        }}>↩️ Lo giré hacia el otro lado</button>
-        <button className="btn big" onClick={() => update({ phase: 'hold' })}>🔄 He girado el cubo entero sin querer</button>
-        <button className="btn big" onClick={rescan}>🤔 No sé qué ha pasado (mirar el cubo otra vez)</button>
+        }}><Icon name="undo" /> Lo giré hacia el otro lado</button>
+        <button className="btn big" onClick={() => update({ phase: 'hold' })}><Icon name="rotateCw" /> He girado el cubo entero sin querer</button>
+        <button className="btn big" onClick={rescan}><Icon name="question" /> No sé qué ha pasado (mirar el cubo otra vez)</button>
       </div>
       <p className="small">Si miramos el cubo otra vez, buscaremos un nuevo camino desde cómo esté ahora. No hay que empezar de cero.</p>
     </section>
@@ -662,12 +677,12 @@ function Done({ s, update, say }: ScreenProps) {
   return (
     <section className="screen center">
       <div className="confetti" aria-hidden>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.25}s`, background: ['#e0262f', '#ffd400', '#1f6fe0', '#16a34a', '#ff8a00', '#d6249f'][i % 6] }} />)}</div>
-      <h1>¡Lo has conseguido! 🎉</h1>
+      <h1>¡Lo has conseguido!</h1>
       <p className="lead">¡Has resuelto tu Rubik!</p>
       <CubeView colors={colors} orbit view="teach" className="cube-view medium" />
-      <p className="small center-text">👆 Gíralo con el dedo para verlo entero.</p>
-      <button className="btn huge primary" onClick={() => { clearSession(); update({ ...newSession(), phase: 'scan-intro' }); }}>🔀 Mezclarlo y jugar otra vez</button>
-      <button className="btn big" onClick={() => { clearSession(); update({ ...newSession(), phase: 'scan-intro' }); }}>🧊 Escanear otro cubo</button>
+      <p className="small center-text"><Icon name="touch" /> Gíralo con el dedo para verlo entero.</p>
+      <button className="btn huge primary" onClick={() => { clearSession(); update({ ...newSession(), phase: 'scan-intro' }); }}><Icon name="shuffle" /> Mezclarlo y jugar otra vez</button>
+      <button className="btn big" onClick={() => { clearSession(); update({ ...newSession(), phase: 'scan-intro' }); }}><Icon name="cube" /> Escanear otro cubo</button>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { Icon } from './icons';
 import { useState } from 'react';
 import { COLORS, COLOR_ES, COLOR_SYMBOL, ColorName, ColorState, DISPLAY_HEX, inkDark } from '../core/colors';
 import { FACES, Face } from '../core/geometry';
@@ -65,5 +66,5 @@ export function ColorPicker({ current, onPick, onClose }: { current: ColorName |
 }
 
 export function SpeakButton({ onClick }: { onClick: () => void }) {
-  return <button className="icon-btn" onClick={onClick} aria-label="Escuchar otra vez">🔊</button>;
+  return <button className="icon-btn" onClick={onClick} aria-label="Escuchar otra vez"><Icon name="sound" /></button>;
 }

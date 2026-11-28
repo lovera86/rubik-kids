@@ -344,3 +344,42 @@ h2, h3 { color: #fff; }
 .settings-group h3 { margin: 0; font-size: 1.15rem; }
 .settings-group label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .settings-group.about { background: transparent; border-style: dashed; }
+
+/* Iconos propios (src/ui/icons.tsx) */
+.ico { width: 1.2em; height: 1.2em; vertical-align: -0.22em; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ico.ico-fill { fill: currentColor; stroke-width: 1.4; }
+.btn .ico { margin-right: 0.15em; filter: drop-shadow(0 0 4px rgba(170, 190, 255, 0.55)); }
+.btn.primary .ico { filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.6)); }
+.icon-btn { display: grid; place-items: center; color: #dbe4ff; }
+.icon-btn .ico { width: 26px; height: 26px; stroke: url(#ico-grad); stroke-width: 2.2; filter: drop-shadow(0 0 5px rgba(255, 140, 230, 0.55)); }
+.icon-btn .ico.ico-fill { fill: url(#ico-grad); }
+.icon-btn.tiny .ico { width: 14px; height: 14px; }
+.logo .ico { width: 1.3em; height: 1.3em; stroke: url(#ico-grad); vertical-align: -0.28em; }
+h2 .ico, h3 .ico { stroke: url(#ico-grad); filter: drop-shadow(0 0 6px rgba(255, 140, 230, 0.5)); }
+.motion-icon .ico { width: 2.2rem; height: 2.2rem; stroke: #ffb347; stroke-width: 2.6; filter: drop-shadow(0 0 6px rgba(255, 150, 60, 0.7)); }
+.note .ico, .small .ico, .hint .ico { opacity: 0.9; }
+.record-badge .ico, .best-ico .ico { stroke: #ffd60a; }
+.star-ico { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.12em; }
+.lvl-stars { display: inline-flex; gap: 1px; color: #ffd60a; filter: drop-shadow(0 0 4px rgba(255, 214, 10, 0.7)); }
+.lvl-stars .star-ico { width: 13px; height: 13px; }
+.level-btn span:first-child { letter-spacing: 0; }
+.stars .star-ico { width: 1.6rem; height: 1.6rem; }
+.swatch-dot { display: inline-block; width: 1em; height: 1em; border-radius: 4px; vertical-align: -0.15em; margin-right: 0.3em; border: 1px solid rgba(255, 255, 255, 0.5); }
+.swatch-dot.white { background: #f8f8f4; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
+.swatch-dot.black { background: #18181d; box-shadow: 0 0 8px rgba(150, 170, 255, 0.5); }
+.rocket { width: 34px; height: 34px; transform: translateX(-50%) rotate(90deg); filter: drop-shadow(0 0 8px rgba(255, 200, 120, 0.8)); }
+
+/* Cubo de juguete de la portada */
+.cube-view.hero.play { max-width: 380px; cursor: grab; }
+.cube-view.hero.play:active { cursor: grabbing; }
+.play-bar { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(100%, 380px); margin-top: -34px; position: relative; z-index: 2; }
+.play-bar .btn.small { min-height: 40px; border-radius: 999px; padding: 6px 14px; font-size: 0.95rem; }
+.play-hint { flex: 1; font-size: 0.85rem; color: var(--muted); text-align: center; line-height: 1.2; }
+
+/* Selector de nivel minimalista: una sola píldora con 1·2·3·4 */
+.level-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.level-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.level-seg .seg { width: 52px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.level-seg .seg:hover { color: #fff; }
+.level-seg .seg.on { background: linear-gradient(135deg, #ffa53a, #ff3d81); color: #fff; box-shadow: 0 0 16px rgba(255, 110, 90, 0.55); }
+.level-pick .small { margin-top: 2px; font-size: 0.9rem; }

@@ -7,7 +7,7 @@ App web (PWA) para que un niño de 3 a 8 años resuelva su cubo 3×3 con un solo
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 51 pruebas automáticas
+npm test           # 56 pruebas automáticas
 npm run build      # versión de producción en dist/ (instalable como PWA)
 npm run preview    # sirve dist/
 ```
@@ -43,6 +43,8 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 ## Además
 
 - **📘 ¿Cómo funciona el cubo?** (desde el inicio, `src/ui/Learn.tsx`, textos en `src/ui/lessons.ts`): 10 lecciones cortas con cubo 3D y voz: quién lo inventó, los centros no se mueven, colores opuestos, aristas, esquinas, cómo giran las capas, todo giro se deshace, las más de 43 trillones de mezclas, el número 20 y cómo se resuelve.
+- **Cubo de juguete en la portada** (`src/render/PlayCube.tsx`): se gira entero arrastrando fuera de él y se mueven sus capas arrastrando una pegatina en la dirección deseada (`src/core/drag.ts`, con pruebas). Botones Mezclar y Ordenar; al resolverlo tras mezclarlo hay confeti y felicitación.
+- **Iconos propios** (`src/ui/icons.tsx`): línea redondeada con brillo, en lugar de emojis.
 - **Navegación**: arriba a la izquierda, ⬅️ vuelve a la pantalla anterior y 🏠 al inicio; la partida queda guardada para "Seguir donde lo dejé".
 
 ## Arquitectura (módulos del ticket)
@@ -70,7 +72,7 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - `cubejs`: solver Kociemba, MIT
 - Desarrollo: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest` y los tipos
 
-## Pruebas automáticas (51, todas pasan)
+## Pruebas automáticas (56, todas pasan)
 
 - **Motor de giros**: 4 cuartos de vuelta devuelven el estado inicial. Además se compara con `cubejs` en 200 secuencias aleatorias, lo que detecta espejos e inversiones. También se prueba giro + inverso y una pegatina concreta.
 - **Conversión de caras y colores**: ida y vuelta, y rechazo de centros repetidos.

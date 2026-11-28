@@ -4,6 +4,7 @@ import { COLOR_ES, ColorName, faceStringToColors } from '../core/colors';
 import { SOLVED, applyMovesStr, parseMoves } from '../core/moves';
 import { LESSONS, lessonText } from './lessons';
 import { SpeakButton } from './widgets';
+import { Icon } from './icons';
 
 const SCHEME = { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' } as const;
 const PIECES = {
@@ -31,7 +32,7 @@ export default function Learn({ say, onBack }: { say: (t: string, force?: boolea
           <button key={k} className={`dot ${k < i ? 'done' : k === i ? 'now' : ''}`} onClick={() => setI(k)} aria-label={`Lección ${k + 1}`}>{k + 1}</button>
         ))}
       </div>
-      <h2>{l.emoji} {l.title}</h2>
+      <h2><Icon name={l.icon} /> {l.title}</h2>
       <CubeView key={i} colors={l.scrambled ? mixed : solved} spin={!l.demo} orbit
         demo={l.demo ? { ...l.demo, playKey, paused: false } : null} glowFacelets={pulse}
         view={l.demo ? 'teach' : 'front'} className="cube-view big" />
@@ -40,12 +41,12 @@ export default function Learn({ say, onBack }: { say: (t: string, force?: boolea
         <SpeakButton onClick={() => say(text, true)} />
       </div>
       <div className="row">
-        <button className="btn big" disabled={i === 0} onClick={() => setI(i - 1)}>⬅️ Antes</button>
+        <button className="btn big" disabled={i === 0} onClick={() => setI(i - 1)}><Icon name="back" /> Antes</button>
         {i < LESSONS.length - 1
-          ? <button className="btn big primary" onClick={() => setI(i + 1)}>Siguiente ➡️</button>
-          : <button className="btn big primary" onClick={onBack}>🎮 ¡A jugar!</button>}
+          ? <button className="btn big primary" onClick={() => setI(i + 1)}>Siguiente <Icon name="forward" /></button>
+          : <button className="btn big primary" onClick={onBack}><Icon name="gamepad" /> ¡A jugar!</button>}
       </div>
-      <button className="btn link" onClick={onBack}>⬅️ Volver al inicio</button>
+      <button className="btn link" onClick={onBack}><Icon name="home" /> Volver al inicio</button>
     </section>
   );
 }
