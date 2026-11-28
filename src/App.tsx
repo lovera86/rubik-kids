@@ -158,7 +158,11 @@ function Welcome({ update, say, saved, setS, level, setLevel }: ScreenProps) {
   const canResume = saved && ['hold', 'teach', 'check', 'help', 'review', 'scan'].includes(saved.phase);
   useEffect(() => { say('¡Vamos a resolver tu cubo!'); }, []);
   return (
-    <section className="screen center">
+    <section className="screen center welcome">
+      <div className="space-deco" aria-hidden>
+        <div className="planet"><div className="planet-ring" /></div>
+        <div className="orbit"><span className="rocket">🚀</span></div>
+      </div>
       <CubeView colors={SOLVED_COLORS} spin view="front" className="cube-view hero" />
       <h1>¡Vamos a resolver tu cubo!</h1>
       <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: level === 4 ? 'timer' : 'scan-intro' })}>{level === 4 ? '⏱️ CRONÓMETRO' : 'EMPEZAR'}</button>

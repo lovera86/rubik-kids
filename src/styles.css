@@ -312,3 +312,28 @@ h2, h3 { color: #fff; }
 .confetti i { box-shadow: 0 0 6px currentColor; }
 
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+/* Portada: planeta con anillo y un cohete que da vueltas a su alrededor */
+.screen.welcome { position: relative; }
+.space-deco { position: absolute; top: 4px; right: max(0px, calc(50% - 270px)); width: 150px; height: 150px; pointer-events: none; z-index: 0; animation: float 6s ease-in-out infinite; }
+.screen.welcome > :not(.space-deco) { position: relative; z-index: 1; }
+.planet {
+  position: absolute; inset: 36px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffd9a0 0, #ff9e6b 30%, #d9467a 70%, #6b2a8f 100%);
+  box-shadow: 0 0 26px rgba(255, 140, 120, 0.55), inset -10px -10px 18px rgba(40, 0, 70, 0.45);
+}
+.planet::after { /* franjas */
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-linear-gradient(-20deg, transparent 0 9px, rgba(255, 255, 255, 0.13) 9px 13px);
+}
+.planet-ring {
+  position: absolute; left: -26px; right: -26px; top: 50%; height: 22px; margin-top: -11px; border-radius: 50%;
+  border: 4px solid rgba(255, 226, 170, 0.8); border-top-color: rgba(255, 226, 170, 0.25);
+  transform: rotate(-18deg); box-shadow: 0 0 10px rgba(255, 220, 160, 0.5);
+}
+.orbit { position: absolute; inset: -6px; animation: orbit 9s linear infinite; }
+.rocket { position: absolute; top: -4px; left: 50%; font-size: 2rem; transform: translateX(-50%) rotate(45deg); filter: drop-shadow(0 0 8px rgba(255, 200, 120, 0.8)); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@media (max-width: 420px) { .space-deco { width: 92px; height: 92px; top: 0; right: -4px; } .planet { inset: 22px; } .rocket { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .space-deco, .orbit { animation: none; } }
