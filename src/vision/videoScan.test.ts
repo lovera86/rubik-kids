@@ -68,3 +68,31 @@ describe('caras repetidas', () => {
     expect(isSameFace(face, other)).toBe(false);
   });
 });
+
+describe('correcciones a mano durante el escaneo', () => {
+  it('una casilla corregida manda sobre lo que ve la cámara', () => {
+    applyNeutral('white');
+    const truth = faceStringToColors(applyMovesStr(SOLVED, parseMoves("R U F' L2 D B'")), { ...SCHEME });
+    const faces = [0, 1, 2, 3, 4, 5].map((f) => truth.slice(f * 9, f * 9 + 9));
+    // La cámara ve mal una casilla roja: la lee como naranja pura
+    const caps = faces.map((g) => g.map((c) => WARM[c]));
+    const f = faces.findIndex((g) => g.some((c, i) => i !== 4 && c === 'red'));
+    const k = faces[f].findIndex((c, i) => i !== 4 && c === 'red');
+    caps[f][k] = WARM.orange;
+    const fixes = faces.map(() => Array(9).fill(null) as (ColorName | null)[]);
+    fixes[f][k] = 'red';
+    const r = assembleCube(caps, fixes);
+    expect(r.colors).toEqual(truth);
+    expect(r.fixed.filter(Boolean).length).toBe(1);
+  });
+});
+
+describe('negro frente a azul oscuro', () => {
+  it('un azul oscuro no se toma por negro, y un negro aclarado por la cámara sigue siendo negro', async () => {
+    const { classify, rgbToLab } = await import('./color');
+    applyNeutral('black');
+    for (const b of [[20, 40, 90], [25, 45, 100], [15, 30, 70], [30, 55, 110]] as RGB[]) expect(classify(rgbToLab(b), {})).toBe('blue');
+    for (const k of [[30, 30, 34], [55, 55, 60], [20, 20, 25], [70, 70, 78]] as RGB[]) expect(classify(rgbToLab(k), {})).toBe('white');
+    applyNeutral('white');
+  });
+});

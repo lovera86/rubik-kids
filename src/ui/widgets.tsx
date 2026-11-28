@@ -2,20 +2,20 @@ import { useState } from 'react';
 import { COLORS, COLOR_ES, COLOR_SYMBOL, ColorName, ColorState, DISPLAY_HEX, inkDark } from '../core/colors';
 import { FACES, Face } from '../core/geometry';
 
-export function Sticker({ c, onClick, pulse, size = 'md', label }: { c: ColorName | null; onClick?: () => void; pulse?: boolean; size?: 'sm' | 'md' | 'lg'; label?: string }) {
+export function Sticker({ c, onClick, pulse, size = 'md', label, doubt }: { c: ColorName | null; onClick?: () => void; pulse?: boolean; size?: 'sm' | 'md' | 'lg'; label?: string; doubt?: boolean }) {
   const style = { background: c ? DISPLAY_HEX[c] : '#d9dce3' };
-  const content = c ? COLOR_SYMBOL[c] : '?';
-  const cls = `sticker ${size} ${pulse ? 'pulse' : ''} ${inkDark(c) ? 'dark-ink' : ''}`;
+  const content = doubt ? '?' : c ? COLOR_SYMBOL[c] : '?';
+  const cls = `sticker ${size} ${pulse ? 'pulse' : ''} ${doubt ? 'doubt' : ''} ${inkDark(c) ? 'dark-ink' : ''}`;
   return onClick
     ? <button className={cls} style={style} onClick={onClick} aria-label={label ?? (c ? COLOR_ES[c] : 'sin color')}>{content}</button>
     : <span className={cls} style={style} aria-label={label ?? (c ? COLOR_ES[c] : 'sin color')}>{content}</span>;
 }
 
 /** Cuadrícula 3×3 de una cara. */
-export function FaceGrid({ colors, onTap, pulse, size = 'lg' }: { colors: (ColorName | null)[]; onTap?: (i: number) => void; pulse?: number[]; size?: 'sm' | 'md' | 'lg' }) {
+export function FaceGrid({ colors, onTap, pulse, size = 'lg', doubt }: { colors: (ColorName | null)[]; onTap?: (i: number) => void; pulse?: number[]; size?: 'sm' | 'md' | 'lg'; doubt?: boolean[] }) {
   return (
     <div className={`face-grid ${size}`}>
-      {colors.map((c, i) => <Sticker key={i} c={c} size={size} pulse={pulse?.includes(i)} onClick={onTap ? () => onTap(i) : undefined} label={`Casilla ${i + 1}: ${c ? COLOR_ES[c] : 'sin color'}`} />)}
+      {colors.map((c, i) => <Sticker key={i} c={c} size={size} pulse={pulse?.includes(i)} onClick={onTap ? () => onTap(i) : undefined} doubt={doubt?.[i]} label={`Casilla ${i + 1}: ${c ? COLOR_ES[c] : 'sin color'}${doubt?.[i] ? ' (dudosa)' : ''}`} />)}
     </div>
   );
 }

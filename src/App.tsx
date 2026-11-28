@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import CubeView from './render/CubeView';
 import Camera from './ui/Camera';
 import { ColorPicker, FaceGrid, Net, Palette, SpeakButton, Sticker } from './ui/widgets';
-import { COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
+import { COLORS, COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
 import { FACES, Face } from './core/geometry';
 import { SOLVED, applyMovesStr, invertMove, isSolvedStr } from './core/moves';
 import { validateColors } from './core/validator';
 import { Instruction, missionCount, translateSolution } from './core/translator';
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
-import { assembleCube, isSameFace } from './vision/videoScan';
+import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/videoScan';
 import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadNeutral, loadSession, newSession, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
@@ -146,7 +146,9 @@ function VideoScan({ update, say }: ScreenProps) {
   const [camError, setCamError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const intro = 'Gira el cubo despacio delante de la cámara para que vea sus seis caras. Da igual el orden.';
+  const [fixes, setFixes] = useState<(ColorName | null)[][]>([]);
+  const [pick, setPick] = useState<[number, number] | null>(null);
+  const intro = 'Enseña una cara a la cámara y quédate quieto hasta que se llene la barra verde. Luego otra. Da igual el orden.';
   useEffect(() => { say(intro); }, []);
 
   function onStable(rgbs: RGB[]) {
@@ -156,19 +158,37 @@ function VideoScan({ update, say }: ScreenProps) {
       return;
     }
     const next = [...caps, rgbs];
-    setCaps(next); setMsg(null);
-    if (next.length < 6) { say(`¡${['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'][next.length - 1]}!`); return; }
-    setBusy(true); say('¡Ya tengo las seis! Voy a juntarlas.');
+    setCaps(next); setFixes([...fixes, Array(9).fill(null)]); setMsg(null);
+    const nextFixes = [...fixes, Array(9).fill(null)];
+    const dudosas = previewFaces(next, nextFixes).doubt[next.length - 1].filter(Boolean).length;
+    const aviso = dudosas ? ` Hay ${dudosas === 1 ? 'una casilla' : `${dudosas} casillas`} con interrogación: tócala y elige su color.` : '';
+    say((next.length < 6 ? `¡Bien, llevamos ${next.length}!` : '¡Ya tengo las seis!') + aviso);
+  }
+
+  function finish() {
+    setBusy(true);
     setTimeout(() => {
-      const r = assembleCube(next);
+      const r = assembleCube(caps, fixes);
       update({
-        phase: 'review', colors: r.colors, raw: r.raw, centerLab: r.centerLab, fixed: Array(54).fill(false),
+        phase: 'review', colors: r.colors, raw: r.raw, centerLab: r.centerLab, fixed: r.fixed,
         scanNote: r.valid ? (r.ambiguous ? 'Compara bien el dibujo con tu cubo antes de seguir.' : null) : 'No he podido leer bien todos los colores.',
       });
     }, 50);
   }
 
-  const thumbs = caps.map((c) => c.map((x) => classify(rgbToLab(x), {})));
+  const prev = previewFaces(caps, fixes);
+  const thumbs = prev.colors;
+  const nDoubt = prev.doubt.flat().filter(Boolean).length;
+  const extra = COLORS.filter((c) => prev.counts[c] > 9);
+  const missing = caps.length === 6 ? COLORS.filter((c) => prev.counts[c] < 9) : [];
+  const check = useMemo(() => (caps.length === 6 ? assembleCube(caps, fixes) : null), [caps, fixes]);
+  const problems: string[] = [];
+  if (nDoubt) problems.push(`${nDoubt === 1 ? 'Hay 1 casilla dudosa' : `Hay ${nDoubt} casillas dudosas`} (con ?). Tócalas y elige el color que ves en el cubo.`);
+  if (extra.length) problems.push(`Sobran casillas de color ${extra.map((c) => `${COLOR_ES[c]} (${prev.counts[c]})`).join(', ')}: debe haber 9 de cada color.`);
+  if (missing.length) problems.push(`Faltan casillas de color ${missing.map((c) => `${COLOR_ES[c]} (${prev.counts[c]})`).join(', ')}.`);
+  if (check && !check.valid && !extra.length && !missing.length) problems.push('Los colores no forman un cubo posible: alguna casilla está mal. Revisa las caras.');
+  const fixCell = (f: number, k: number, c: ColorName) => setFixes(fixes.map((row, i) => (i === f ? row.map((x, j) => (j === k ? c : x)) : row)));
+  const remove = (i: number) => { setCaps(caps.filter((_, k) => k !== i)); setFixes(fixes.filter((_, k) => k !== i)); };
   return (
     <section className="screen">
       <div className="steps-dots" aria-label={`${caps.length} caras de 6`}>
@@ -181,7 +201,7 @@ function VideoScan({ update, say }: ScreenProps) {
           <SpeakButton onClick={() => say(intro, true)} />
         </div>
       </div>
-      {!camError && <Camera refs={{}} onStable={onStable} onError={setCamError} active={!busy} />}
+      {!camError && <Camera refs={centerRefs(caps, fixes)} onStable={onStable} onError={setCamError} active={!busy && pick === null && caps.length < 6} />}
       {camError && (
         <div className="note warn">
           {camError}
@@ -190,15 +210,26 @@ function VideoScan({ update, say }: ScreenProps) {
       )}
       {msg && <div className="note warn">{msg}</div>}
       {caps.length > 0 && (
-        <div className="thumbs">
-          {thumbs.map((t, i) => (
-            <div key={i} className="thumb">
-              <FaceGrid colors={t} size="sm" />
-              <button className="icon-btn tiny" aria-label={`Quitar la cara ${i + 1}`} onClick={() => setCaps(caps.filter((_, k) => k !== i))}>✕</button>
-            </div>
-          ))}
-        </div>
+        <>
+          <p className="hint">¿Algún color está mal? <b>Tócalo para cambiarlo.</b> Con ✕ quitas una cara entera.</p>
+          <div className="thumbs">
+            {thumbs.map((t, i) => (
+              <div key={i} className="thumb">
+                <FaceGrid colors={t} size="md" doubt={prev.doubt[i]} onTap={(k) => setPick([i, k])} />
+                <button className="icon-btn tiny" aria-label={`Quitar la cara ${i + 1}`} onClick={() => remove(i)}>✕</button>
+              </div>
+            ))}
+          </div>
+        </>
       )}
+      {problems.length > 0 && <div className="note warn">{problems.map((p, i) => <p key={i}>⚠️ {p}</p>)}</div>}
+      {caps.length === 6 && problems.length === 0 && <div className="note ok">✅ Las 6 caras encajan: 9 casillas de cada color y un cubo posible.</div>}
+      {caps.length === 6 && (
+        <button className={`btn big ${problems.length ? '' : 'primary'}`} disabled={busy} onClick={finish}>
+          {problems.length ? 'Seguir igualmente' : '✅ Están bien, ¡seguimos!'}
+        </button>
+      )}
+      {pick && <ColorPicker current={thumbs[pick[0]][pick[1]]} onPick={(c) => fixCell(pick[0], pick[1], c)} onClose={() => setPick(null)} />}
       <button className="btn link" onClick={() => update({ mode: 'manual', scanStep: 0 })}>🖍️ Prefiero pintar los colores a mano</button>
     </section>
   );

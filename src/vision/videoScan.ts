@@ -1,7 +1,7 @@
 import { COLORS, ColorName, ColorState } from '../core/colors';
 import { FACES, Face } from '../core/geometry';
 import { CORNER_COLORS, CORNER_FACELETS, EDGE_COLORS, EDGE_FACELETS, validateColors } from '../core/validator';
-import { CANONICAL_LAB, Lab, RGB, labDistance, rgbToLab } from './color';
+import { CANONICAL_LAB, Lab, RGB, classify, colorDistance, labDistance, rgbToLab } from './color';
 import { hungarian, repairWithValidator } from './recognize';
 
 /**
@@ -24,6 +24,8 @@ export interface AssembleResult {
   raw: (RGB | null)[];
   centerLab: Partial<Record<Face, Lab>>;
   valid: boolean;
+  /** Casillas que el niño corrigió a mano (ya en su sitio final). */
+  fixed: boolean[];
   /** Más de una forma de encajar las caras da un cubo distinto: conviene que el niño lo confirme. */
   ambiguous: boolean;
 }
@@ -48,19 +50,26 @@ function pieceScore(letters: string[]): number {
   return n; // máximo 20
 }
 
-export function assembleCube(caps: RGB[][]): AssembleResult {
+/**
+ * @param fixes  colores corregidos a mano durante el escaneo (por cara capturada y casilla); null = sin corregir.
+ */
+export function assembleCube(caps: RGB[][], fixes?: (ColorName | null)[][]): AssembleResult {
+  const fx = (f: number, k: number): ColorName | null => fixes?.[f]?.[k] ?? null;
   if (caps.length !== 6) throw new Error('Hacen falta 6 caras');
   const labs = caps.map((c) => c.map(rgbToLab));
   const centerLabs = labs.map((l) => l[4]);
 
   // Nombres candidatos para los centros: el mejor reparto y el mismo con rojo↔naranja cruzados.
   let best = PERMS[0], bc = Infinity;
+  const fitsFixes = (p: ColorName[]) => p.every((n, i) => !fx(i, 4) || fx(i, 4) === n);
   for (const p of PERMS) {
-    const c = p.reduce((acc, n, i) => acc + labDistance(centerLabs[i], CANONICAL_LAB[n]), 0);
+    if (!fitsFixes(p)) continue;
+    const c = p.reduce((acc, n, i) => acc + colorDistance(centerLabs[i], CANONICAL_LAB[n], n), 0);
     if (c < bc) { bc = c; best = p; }
   }
   const swapRO = (n: ColorName): ColorName => (n === 'red' ? 'orange' : n === 'orange' ? 'red' : n);
-  const namings = [best, best.map(swapRO)];
+  const fitting = [best, best.map(swapRO)].filter(fitsFixes);
+  const namings = fitting.length ? fitting : [best];
 
   let top: { score: number; colors: ColorName[]; faceOf: Face[]; rot: number[]; perFace: ColorName[][]; ambiguous: boolean; naming: ColorName[] } | null = null;
 
@@ -71,7 +80,7 @@ export function assembleCube(caps: RGB[][]): AssembleResult {
     const items: [number, number][] = [];
     caps.forEach((_, f) => { for (let k = 0; k < 9; k++) if (k !== 4) items.push([f, k]); });
     const slots = COLORS.flatMap((c) => Array(8).fill(c) as ColorName[]);
-    const assign = hungarian(items.map(([f, k]) => slots.map((c) => labDistance(labs[f][k], refs[c]))));
+    const assign = hungarian(items.map(([f, k]) => slots.map((c) => (fx(f, k) ? (fx(f, k) === c ? 0 : 1e6) : colorDistance(labs[f][k], refs[c], c)))));
     const perFace: ColorName[][] = caps.map((_, f) => Array.from({ length: 9 }, (_, k) => (k === 4 ? naming[f] : 'white')));
     items.forEach(([f, k], idx) => { perFace[f][k] = slots[assign[idx]]; });
 
@@ -113,17 +122,19 @@ export function assembleCube(caps: RGB[][]): AssembleResult {
   const raw: (RGB | null)[] = Array(54).fill(null);
   const labAt: Lab[] = Array(54);
   const centerLab: Partial<Record<Face, Lab>> = {};
+  const fixed: boolean[] = Array(54).fill(false);
   for (let f = 0; f < 6; f++) {
     const base = FACES.indexOf(t.faceOf[f]) * 9;
     const g = rotGrid(caps[f], t.rot[f]), gl = rotGrid(labs[f], t.rot[f]);
-    for (let k = 0; k < 9; k++) { raw[base + k] = g[k]; labAt[base + k] = gl[k]; }
+    const gf = rotGrid(Array.from({ length: 9 }, (_, k) => !!fx(f, k)), t.rot[f]);
+    for (let k = 0; k < 9; k++) { raw[base + k] = g[k]; labAt[base + k] = gl[k]; fixed[base + k] = gf[k]; }
     centerLab[t.faceOf[f]] = centerLabs[f];
   }
   const refs = {} as Record<ColorName, Lab>;
   t.naming.forEach((n, i) => { refs[n] = centerLabs[i]; });
-  const items = Array.from({ length: 54 }, (_, i) => i).filter((i) => i % 9 !== 4);
-  const colors = repairWithValidator(t.colors, items, (i, c) => labDistance(labAt[i], refs[c]));
-  return { colors, raw, centerLab, valid: validateColors(colors).ok, ambiguous: t.ambiguous };
+  const items = Array.from({ length: 54 }, (_, i) => i).filter((i) => i % 9 !== 4 && !fixed[i]);
+  const colors = repairWithValidator(t.colors, items, (i, c) => colorDistance(labAt[i], refs[c], c));
+  return { colors, raw, centerLab, fixed, valid: validateColors(colors).ok, ambiguous: t.ambiguous };
 }
 
 /** ¿Es esta cara (por su centro) una que ya tenemos? */
@@ -144,4 +155,50 @@ export function gridDelta(a: RGB[], b: RGB[]): number {
  */
 export function isSameFace(a: RGB[], b: RGB[]): boolean {
   return [0, 1, 2, 3].some((q) => gridDelta(rotGrid(a, q), b) < 16);
+}
+
+/** Referencias de color sacadas de los centros ya capturados (la luz real de la habitación). */
+export function centerRefs(caps: RGB[][], fixes: (ColorName | null)[][] = []): Partial<Record<ColorName, Lab>> {
+  const refs: Partial<Record<ColorName, Lab>> = {};
+  caps.forEach((c, f) => {
+    const lab = rgbToLab(c[4]);
+    const n = fixes[f]?.[4] ?? classify(lab, {});
+    if (!refs[n]) refs[n] = lab;
+  });
+  return refs;
+}
+
+export interface Preview {
+  colors: ColorName[][];
+  /** Casillas dudosas (el color elegido y el siguiente están muy cerca, o no se parece a ninguno). */
+  doubt: boolean[][];
+  /** Cuántas casillas hay de cada color en lo capturado. */
+  counts: Record<ColorName, number>;
+}
+
+/**
+ * Vista previa de las caras capturadas mientras se escanea: cada centro se usa como referencia de su
+ * color y las correcciones a mano mandan.
+ */
+export function previewFaces(caps: RGB[][], fixes: (ColorName | null)[][]): Preview {
+  const refs = centerRefs(caps, fixes);
+  const counts = Object.fromEntries(COLORS.map((c) => [c, 0])) as Record<ColorName, number>;
+  const doubt: boolean[][] = [];
+  const colors = caps.map((cap, f) => {
+    doubt.push([]);
+    return cap.map((x, k) => {
+      const fixed = fixes[f]?.[k];
+      let name: ColorName;
+      if (fixed) { name = fixed; doubt[f].push(false); }
+      else {
+        const lab = rgbToLab(x);
+        const ds = COLORS.map((c) => ({ c, d: colorDistance(lab, refs[c] ?? CANONICAL_LAB[c], c) })).sort((a, b) => a.d - b.d);
+        name = ds[0].c;
+        doubt[f].push(k !== 4 && (ds[0].d > 38 || ds[1].d - ds[0].d < 7));
+      }
+      counts[name]++;
+      return name;
+    });
+  });
+  return { colors, doubt, counts };
 }

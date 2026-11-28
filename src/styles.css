@@ -154,3 +154,8 @@ button.sticker:active { transform: scale(0.94); }
 
 /* Cubos con negro: la rejilla se aclara para que las pegatinas negras se vean */
 :root[data-neutral='black'] .face-grid, :root[data-neutral='black'] .net-face { background: #c9ccd6; }
+.note.ok { background: #e7f8ec; color: #14532d; }
+.sticker.doubt { outline: 4px dashed #f59e0b; outline-offset: -4px; color: #fff; font-weight: 800; text-shadow: 0 0 4px #000; animation: doubtpulse 1.2s ease-in-out infinite; }
+@keyframes doubtpulse { 50% { outline-color: #b45309; } }
+.thumb .face-grid.md { width: 120px; padding: 5px; gap: 4px; border-radius: 12px; }
+.thumb .sticker.md { font-size: 1rem; border-radius: 6px; width: 100%; }

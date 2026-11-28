@@ -1,6 +1,6 @@
 import { COLORS, ColorName, ColorState } from '../core/colors';
 import { validateColors } from '../core/validator';
-import { Lab, RGB, labDistance, nameCenters, rgbToLab } from './color';
+import { Lab, RGB, colorDistance, nameCenters, rgbToLab } from './color';
 
 /** Asignación de coste mínimo (algoritmo húngaro) para una matriz cuadrada. Devuelve col por fila. */
 export function hungarian(cost: number[][]): number[] {
@@ -59,7 +59,7 @@ export function recognizeCube(raw: (RGB | null)[], colors: ColorState, fixed: bo
   const items = out.flatMap((_, i) => (!centerIdx.includes(i) && !fixed[i] && labs[i] ? [i] : []));
   const left: Record<ColorName, number> = Object.fromEntries(COLORS.map((c) => [c, 9])) as Record<ColorName, number>;
   out.forEach((c, i) => { if (c && (centerIdx.includes(i) || fixed[i])) left[c]--; });
-  const dist = (i: number, c: ColorName) => labDistance(labs[i]!, refs[c]);
+  const dist = (i: number, c: ColorName) => colorDistance(labs[i]!, refs[c], c);
   const nearest = (i: number) => COLORS.reduce((b, c) => (dist(i, c) < dist(i, b) ? c : b), COLORS[0]);
 
   const slots = COLORS.flatMap((c) => Array(Math.max(0, left[c])).fill(c) as ColorName[]);

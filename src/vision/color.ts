@@ -37,6 +37,22 @@ export function labDistance(a: Lab, b: Lab): number {
   return Math.sqrt(0.3 * dL * dL + 0.6 * dC * dC + 2.2 * dH2);
 }
 
+let NEUTRAL: Neutral = 'white';
+
+/**
+ * Distancia de una casilla al color `name` (con referencia `ref`). Igual que labDistance salvo para el
+ * NEGRO: con la cámara del móvil el negro sale más o menos claro según la exposición, pero nunca tiene
+ * color. Por eso para el negro casi no cuenta la claridad (solo si es mucho más clara) y cuenta mucho la
+ * saturación: así un azul oscuro no se toma por negro.
+ */
+export function colorDistance(lab: Lab, ref: Lab, name: ColorName): number {
+  if (name !== 'white' || NEUTRAL !== 'black') return labDistance(lab, ref);
+  const brighter = Math.max(0, lab[0] - ref[0] - 15);
+  const C = Math.hypot(lab[1], lab[2]), Cr = Math.hypot(ref[1], ref[2]);
+  const dC = Math.max(0, C - Cr);
+  return Math.sqrt(0.3 * brighter * brighter + 1.8 * dC * dC);
+}
+
 /** Referencias genéricas (cámara típica) usadas solo antes de conocer los centros reales. */
 export const CANONICAL_RGB: Record<ColorName, RGB> = {
   white: [225, 228, 225], yellow: [215, 205, 40], red: [180, 25, 35], orange: [235, 110, 25], blue: [20, 80, 190], green: [20, 150, 70],
@@ -46,6 +62,7 @@ export const CANONICAL_LAB = Object.fromEntries(COLORS.map((c) => [c, rgbToLab(C
 /** Cambia el color de la cara neutra (blanca o negra) en reconocimiento y en pantalla. */
 export function applyNeutral(n: Neutral) {
   setNeutral(n);
+  NEUTRAL = n;
   CANONICAL_RGB.white = n === 'black' ? [38, 38, 42] : [225, 228, 225];
   CANONICAL_LAB.white = rgbToLab(CANONICAL_RGB.white);
 }
@@ -54,7 +71,7 @@ export function classify(lab: Lab, refs: Partial<Record<ColorName, Lab>>): Color
   let best: ColorName = 'white', bd = Infinity;
   for (const c of COLORS) {
     const r = refs[c] ?? CANONICAL_LAB[c];
-    const d = labDistance(lab, r);
+    const d = colorDistance(lab, r, c);
     if (d < bd) { bd = d; best = c; }
   }
   return best;
@@ -86,7 +103,7 @@ export const STANDARD_ORIENTATIONS: ColorName[][] = (() => {
   return [...seen.values()];
 })();
 
-const cost = (labs: Lab[], names: ColorName[]) => names.reduce((acc, n, i) => acc + labDistance(labs[i], CANONICAL_LAB[n]), 0);
+const cost = (labs: Lab[], names: ColorName[]) => names.reduce((acc, n, i) => acc + colorDistance(labs[i], CANONICAL_LAB[n], n), 0);
 
 /**
  * Nombra los 6 centros (orden U R F D L B). Primero se buscan entre las 24 orientaciones de un cubo

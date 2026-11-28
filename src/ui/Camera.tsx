@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { ColorName, DISPLAY_HEX } from '../core/colors';
-import { CANONICAL_LAB, Lab, RGB, classify, labDistance, rgbToLab, sampleGrid } from '../vision/color';
+import { CANONICAL_LAB, Lab, RGB, classify, colorDistance, rgbToLab, sampleGrid } from '../vision/color';
 import { gridDelta } from '../vision/videoScan';
 
 /**
  * CaptureFlow por VÍDEO: la cámara mira continuamente (unas 7 veces por segundo) los 9 cuadros de la guía.
- * Cada vez que una cara pasa casi medio segundo por la guía se guarda sola, con la mediana de todos esos
+ * Cuando una cara se queda quieta ~1,5 s en la guía se guarda sola, con la mediana de todos esos
  * fotogramas (más estable que una foto). No se guarda ninguna imagen: solo 9 colores medios.
  * Limitación declarada: no se detecta la cuadrícula ni se corrige la perspectiva automáticamente;
  * el encuadre lo da la guía.
  */
 const GUIDE = 0.72;        // fracción del lado del vídeo visible que ocupa la guía
-const EVERY_MS = 110;      // análisis por fotograma (~9 por segundo)
-const STABLE_FRAMES = 4;   // basta con que la cara pase ~0,4 s por la guía
-const MOVE_DIST = 14;      // cambio medio entre fotogramas que se considera "se está moviendo"
+const EVERY_MS = 120;      // análisis por fotograma (~8 por segundo)
+const STABLE_FRAMES = 12;  // ~1,5 s quieto: más lento pero más preciso
+const MOVE_DIST = 9;      // cambio medio entre fotogramas que se considera "se está moviendo"
 const SAME_DIST = 18;      // no repetir la cara recién guardada
 const MAX_DIST = 48;       // cada casilla debe parecerse a algún color de cubo (evita capturar el fondo)
 
@@ -80,7 +80,7 @@ export default function Camera({ refs, onStable, onError, active = true }: Props
       // ¿Hay una cara de cubo en la guía? Las casillas muy oscuras y sin color (negro) siempre valen:
       // con el autoexposición del móvil el negro sale gris y ruidoso.
       const isDark = (l: Lab) => l[0] < 45 && Math.hypot(l[1], l[2]) < 22;
-      const clear = labs.every((l, i) => isDark(l) || labDistance(l, refs[classes[i]] ?? CANONICAL_LAB[classes[i]]) < MAX_DIST);
+      const clear = labs.every((l, i) => isDark(l) || colorDistance(l, refs[classes[i]] ?? CANONICAL_LAB[classes[i]], classes[i]) < MAX_DIST);
       const h = history.current;
       if (!clear) { h.length = 0; setProgress(0); if (lastFired.current) lastFired.current = null; return; }
       // Quieto = las 9 casillas casi iguales que en el fotograma anterior (por distancia, no por nombre,
@@ -115,7 +115,7 @@ export default function Camera({ refs, onStable, onError, active = true }: Props
         <div className="stable-bar" style={{ width: `${progress * 100}%` }} />
         {!ready && <div className="camera-wait">Abriendo la cámara…</div>}
       </div>
-      <p className="hint">Gira el cubo despacio delante de la cámara, cara a cara. Mejor con buena luz y sin brillos.</p>
+      <p className="hint">Pon una cara en los 9 cuadros y quédate quieto hasta que la barra verde se llene. Mejor con buena luz y sin brillos.</p>
     </div>
   );
 }
