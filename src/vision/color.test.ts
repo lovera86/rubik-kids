@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CANONICAL_RGB, RGB, classify, nameCenters, rgbToLab, sampleGrid } from './color';
+import { CANONICAL_RGB, RGB, STANDARD_ORIENTATIONS, classify, nameCenters, rgbToLab, sampleGrid } from './color';
 import { COLORS } from '../core/colors';
 
 const shade = ([r, g, b]: RGB, k: number): RGB => [Math.min(255, r * k), Math.min(255, g * k), Math.min(255, b * k)];
@@ -15,9 +15,10 @@ describe('reconocimiento de color', () => {
     const refs = Object.fromEntries(COLORS.map((c) => [c, rgbToLab(warm(CANONICAL_RGB[c]))]));
     for (const c of COLORS) expect(classify(rgbToLab(shade(warm(CANONICAL_RGB[c]), 0.85)), refs)).toBe(c);
   });
-  it('da nombres distintos a los 6 centros', () => {
-    const order = ['green', 'red', 'white', 'blue', 'orange', 'yellow'] as const;
-    expect(nameCenters(order.map((c) => rgbToLab(shade(CANONICAL_RGB[c], 0.9))))).toEqual([...order]);
+  it('da nombres distintos a los 6 centros en cualquier orientación del cubo', () => {
+    for (const order of STANDARD_ORIENTATIONS) {
+      expect(nameCenters(order.map((c) => rgbToLab(shade(CANONICAL_RGB[c], 0.9))))).toEqual(order);
+    }
   });
   it('muestrea una cuadrícula 3×3 en orden fila a fila', () => {
     const W = 90, data = new Uint8ClampedArray(W * W * 4);

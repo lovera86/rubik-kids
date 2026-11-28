@@ -47,27 +47,52 @@ function say(text: string, volume: number) {
   if (busy) timer = setTimeout(go, 120); else go();
 }
 
-/** Primer toque: desbloquea la voz dentro del gesto (requisito de iOS) y dice lo que estaba pendiente. */
-function unlock() {
+/**
+ * Primer toque: desbloquea la voz DENTRO del gesto (requisito de iOS y Chrome) y dice lo pendiente.
+ * Ojo: con el dedo, Chrome solo da permiso al LEVANTARLO (touchend / pointerup), no al apoyarlo
+ * (pointerdown). Si el navegador aun así lo rechaza ("not-allowed"), se reintenta en el siguiente toque.
+ */
+export type VoiceStatus = 'waiting' | 'ok' | 'blocked' | 'unsupported';
+let status: VoiceStatus = synth ? 'waiting' : 'unsupported';
+export const voiceStatus = () => status;
+
+function unlock(e: Event) {
   if (unlocked || !synth) return;
+  if (e.type === 'pointerup' && (e as PointerEvent).pointerType === 'mouse') return; // ratón: lo cubre click
   unlocked = true;
   const p = pending; pending = null;
-  if (p) synth.speak(utter(p.text, p.volume));
-  else { const u = utter(' ', 0); synth.speak(u); }
-  window.removeEventListener('pointerdown', unlock, true);
-  window.removeEventListener('touchend', unlock, true);
-  window.removeEventListener('click', unlock, true);
+  const u = p ? utter(p.text, p.volume) : utter(' ', 0);
+  u.onstart = () => { status = 'ok'; };
+  u.onerror = (ev) => {
+    if (ev.error === 'not-allowed') { unlocked = false; status = 'blocked'; if (p) pending = p; }
+  };
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.resume();
+  synth.speak(u);
 }
 if (synth && typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', unlock, true);
-  window.addEventListener('touchend', unlock, true);
-  window.addEventListener('click', unlock, true);
+  for (const t of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(t, unlock, true);
 }
 
 export function speak(text: string, a: AudioSettings, force = false) {
   if (!synth || (!a.enabled && !force)) return;
   if (!unlocked) { pending = { text, volume: a.volume }; return; }
   say(text, a.volume);
+}
+
+/** Para el botón "Probar la voz": se llama directamente desde el toque. */
+export function testVoice(a: AudioSettings): string {
+  if (!synth) return 'Este navegador no tiene voz.';
+  unlocked = true;
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.resume();
+  const u = utter('¡Hola! Así sueno yo.', a.volume || 1);
+  u.onstart = () => { status = 'ok'; };
+  u.onerror = (ev) => { status = ev.error === 'not-allowed' ? 'blocked' : status; };
+  synth.speak(u);
+  const n = synth.getVoices().length;
+  const es = voice ? `${voice.name} (${voice.lang})` : 'ninguna en español';
+  return `Voces del dispositivo: ${n}. Voz elegida: ${es}.`;
 }
 export const stopSpeaking = () => { clearTimeout(timer); pending = null; synth?.cancel(); };
 export const speechAvailable = () => !!synth;

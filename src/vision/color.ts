@@ -1,4 +1,5 @@
 import { COLORS, ColorName } from '../core/colors';
+import { FACES, FACE_NORMAL, rot90 } from '../core/geometry';
 
 /**
  * ColorRecognition: clasificación de color de cada casilla.
@@ -23,9 +24,17 @@ export function rgbToLab([r, g, b]: RGB): Lab {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 
-/** Distancia con menos peso en la luminosidad: sombras y reflejos cambian sobre todo L. */
+/**
+ * Distancia centrada en el TONO: sombras, reflejos y la exposición de la cámara cambian sobre todo
+ * la luminosidad y la saturación, pero poco el tono. Rojo y naranja se separan sobre todo por tono.
+ */
 export function labDistance(a: Lab, b: Lab): number {
-  return Math.sqrt(0.35 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+  const dL = a[0] - b[0];
+  const C1 = Math.hypot(a[1], a[2]), C2 = Math.hypot(b[1], b[2]);
+  const dC = C1 - C2;
+  const da = a[1] - b[1], db = a[2] - b[2];
+  const dH2 = Math.max(0, da * da + db * db - dC * dC);
+  return Math.sqrt(0.3 * dL * dL + 0.6 * dC * dC + 2.2 * dH2);
 }
 
 /** Referencias genéricas (cámara típica) usadas solo antes de conocer los centros reales. */
@@ -50,15 +59,43 @@ function permutations<T>(xs: T[]): T[][] {
 }
 const PERMS = permutations(COLORS);
 
-/** Asigna un nombre de color distinto a cada uno de los 6 centros (mínimo coste global). */
-export function nameCenters(centerLabs: Lab[]): ColorName[] {
-  let best = PERMS[0], bc = Infinity;
-  for (const p of PERMS) {
-    let c = 0;
-    for (let i = 0; i < 6; i++) c += labDistance(centerLabs[i], CANONICAL_LAB[p[i]]);
-    if (c < bc) { bc = c; best = p; }
+/** Esquema de colores estándar: blanco arriba y verde delante ⇒ rojo a la derecha. */
+const WESTERN: ColorName[] = ['white', 'red', 'green', 'yellow', 'orange', 'blue']; // orden U R F D L B
+
+/** Las 24 formas de sujetar un cubo estándar (giros, nunca reflejos). */
+export const STANDARD_ORIENTATIONS: ColorName[][] = (() => {
+  const key = (x: ColorName[]) => x.join(',');
+  const seen = new Map<string, ColorName[]>([[key(WESTERN), WESTERN]]);
+  const queue = [WESTERN];
+  const faceOf = (n: number[]) => FACES.findIndex((f) => FACE_NORMAL[f].every((v, i) => v === n[i]));
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const axis of [FACE_NORMAL.R, FACE_NORMAL.U]) {
+      const next: ColorName[] = Array(6);
+      FACES.forEach((f, i) => { next[faceOf(rot90(FACE_NORMAL[f], axis, -1))] = cur[i]; });
+      if (!seen.has(key(next))) { seen.set(key(next), next); queue.push(next); }
+    }
   }
-  return best;
+  return [...seen.values()];
+})();
+
+const cost = (labs: Lab[], names: ColorName[]) => names.reduce((acc, n, i) => acc + labDistance(labs[i], CANONICAL_LAB[n]), 0);
+
+/**
+ * Nombra los 6 centros (orden U R F D L B). Primero se buscan entre las 24 orientaciones de un cubo
+ * estándar: así rojo y naranja (caras opuestas) nunca se intercambian, porque su posición queda fijada
+ * por dónde están blanco/amarillo y azul/verde. Solo si el cubo no encaja en absoluto con el esquema
+ * estándar se permite cualquier asignación.
+ */
+export function nameCenters(centerLabs: Lab[]): ColorName[] {
+  let bestStd = STANDARD_ORIENTATIONS[0], cs = Infinity;
+  for (const o of STANDARD_ORIENTATIONS) { const c = cost(centerLabs, o); if (c < cs) { cs = c; bestStd = o; } }
+  let bestAny = PERMS[0], ca = Infinity;
+  for (const p of PERMS) { const c = cost(centerLabs, p); if (c < ca) { ca = c; bestAny = p; } }
+  // Si la única diferencia es rojo↔naranja, manda el esquema (es justo la confusión que queremos evitar).
+  const swapRO = (n: ColorName) => (n === 'red' ? 'orange' : n === 'orange' ? 'red' : n);
+  if (bestAny.every((n, i) => swapRO(n) === bestStd[i] || n === bestStd[i])) return bestStd;
+  return cs <= ca * 1.6 + 30 ? bestStd : bestAny;
 }
 
 /** Mediana por canal de una región de la imagen. */

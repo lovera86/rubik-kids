@@ -8,9 +8,10 @@ import { SOLVED, applyMovesStr, invertMove, isSolvedStr } from './core/moves';
 import { validateColors } from './core/validator';
 import { Instruction, missionCount, translateSolution } from './core/translator';
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
-import { Lab, RGB, classify, nameCenters, rgbToLab } from './vision/color';
+import { Lab, RGB, classify, rgbToLab } from './vision/color';
+import { recognizeCube } from './vision/recognize';
 import { SCAN_STEPS, Session, baseTurnsFor, clearSession, loadSession, newSession, saveSession } from './ui/session';
-import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking } from './ui/speech';
+import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
 
 const SOLVED_COLORS: ColorName[] = faceStringToColors(SOLVED, { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' });
@@ -25,20 +26,9 @@ function refsFrom(s: Session): Partial<Record<ColorName, Lab>> {
   return refs;
 }
 
-/** Tras las 6 fotos: nombra los centros (todos distintos) y reclasifica todo con esa calibración. */
+/** Tras las 6 fotos: reconocimiento del cubo entero (esquema real de colores, 9 de cada, reparación). */
 function finalizeCameraScan(s: Session): Session {
-  const labs = FACES.map((f) => s.centerLab?.[f]);
-  if (labs.some((l) => !l)) return s;
-  const names = nameCenters(labs as Lab[]);
-  const colors = s.colors.slice();
-  FACES.forEach((_, fi) => { if (!s.fixed[fi * 9 + 4]) colors[fi * 9 + 4] = names[fi]; });
-  const refs: Partial<Record<ColorName, Lab>> = {};
-  FACES.forEach((f, fi) => { refs[colors[fi * 9 + 4]!] = s.centerLab![f]!; });
-  colors.forEach((c, i) => {
-    if (i % 9 === 4 || s.fixed[i] || !s.raw[i]) return;
-    colors[i] = classify(rgbToLab(s.raw[i]!), refs);
-  });
-  return { ...s, colors };
+  return { ...s, colors: recognizeCube(s.raw, s.colors, s.fixed) };
 }
 
 export default function App() {
@@ -46,6 +36,7 @@ export default function App() {
   const [saved] = useState(() => loadSession());
   const [audio, setAudio] = useState<AudioSettings>(loadAudio);
   const [showSettings, setShowSettings] = useState(false);
+  const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
 
   useEffect(() => { warmUpSolver(); }, []);
   useEffect(() => { if (s.phase !== 'welcome') saveSession(s); }, [s]);
@@ -71,6 +62,8 @@ export default function App() {
           <label>Volumen de la voz
             <input type="range" min={0} max={1} step={0.1} value={audio.volume} onChange={(e) => setAudio({ ...audio, volume: Number(e.target.value) })} />
           </label>
+          <button className="btn" onClick={() => { if (!audio.enabled) setAudio({ ...audio, enabled: true }); setVoiceInfo(testVoice(audio)); }}>🔊 Probar la voz</button>
+          {voiceInfo && <p className="small">{voiceInfo} Si no se oye: sube el volumen multimedia del móvil y revisa el modo silencio.</p>}
           <p className="small">Las fotos se analizan en este dispositivo y no se guardan ni se envían. Solo se guarda el progreso aquí, sin cuenta.</p>
           <button className="btn" onClick={() => { clearSession(); setS(newSession()); setShowSettings(false); }}>Empezar de cero</button>
         </div>
