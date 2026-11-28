@@ -4,7 +4,7 @@ import type { Instruction } from '../core/translator';
 import type { Lab, RGB } from '../vision/color';
 import type { Rot } from '../render/CubeView';
 
-export type Phase = 'timer' | 'welcome' | 'scan-intro' | 'scan' | 'review' | 'solving' | 'hold' | 'teach' | 'check' | 'help' | 'done';
+export type Phase = 'learn' | 'timer' | 'welcome' | 'scan-intro' | 'scan' | 'review' | 'solving' | 'hold' | 'teach' | 'check' | 'help' | 'done';
 
 export interface Session {
   phase: Phase;

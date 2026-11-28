@@ -628,6 +628,46 @@
   "text": "Ahora inclina el cubo hacia atrás dos veces, hasta que la cara de abajo mire hacia ti."
  },
  {
+  "id": "5dfdd563",
+  "text": "Este es el cubo de Rubik. Lo inventó Erno Rubik, un profesor de Hungría, en el año mil novecientos setenta y cuatro. Tiene seis caras, y cada cara tiene un color."
+ },
+ {
+  "id": "c19da295",
+  "text": "Fíjate en la pieza del centro de cada cara. Los centros nunca cambian de sitio. Por eso el centro te dice de qué color tiene que quedar toda su cara."
+ },
+ {
+  "id": "14eb738c",
+  "text": "Cada color tiene un compañero en la cara de enfrente: el blanco con el amarillo, el rojo con el naranja, y el azul con el verde. Dos compañeros nunca están juntos en la misma pieza."
+ },
+ {
+  "id": "982fd11a",
+  "text": "Las piezas de los bordes se llaman aristas. Hay doce, y cada una tiene dos colores."
+ },
+ {
+  "id": "65838206",
+  "text": "Las piezas de las esquinas tienen tres colores. Hay ocho. Una esquina siempre es una esquina: nunca se convierte en arista."
+ },
+ {
+  "id": "90a77667",
+  "text": "Cuando giras una capa, sus piezas viajan juntas a otro sitio. El centro de esa capa solo da vueltas, pero no se va."
+ },
+ {
+  "id": "9851e987",
+  "text": "Cada giro tiene un giro contrario que lo deshace. Y si giras la misma capa cuatro veces seguidas, ¡vuelve a quedar como estaba!"
+ },
+ {
+  "id": "94c42c10",
+  "text": "Hay más de cuarenta y tres trillones de formas de mezclar el cubo. ¡Son más que los granos de arena de todas las playas de la Tierra!"
+ },
+ {
+  "id": "f97229ce",
+  "text": "Pero no te asustes: cualquier cubo mezclado se puede resolver en veinte giros o menos. Lo descubrieron unos científicos con ordenadores en el año dos mil diez."
+ },
+ {
+  "id": "ff2dc9eb",
+  "text": "Para resolverlo, se van colocando las piezas poco a poco, sin romper lo que ya está bien. Esta aplicación mira tus colores, piensa un camino corto y te enseña los giros uno a uno. ¡Y con práctica, lo podrás hacer tú solo!"
+ },
+ {
   "id": "0f8b0550",
   "text": "Sujeta el cubo con el centro blanco mirando hacia ti y el centro rojo arriba. No lo gires entero: solo moveremos una parte cada vez."
  },
@@ -722,6 +762,10 @@
  {
   "id": "69b54662",
   "text": "Sujeta el cubo con el centro verde mirando hacia ti y el centro naranja arriba. No lo gires entero: solo moveremos una parte cada vez."
+ },
+ {
+  "id": "ef47360e",
+  "text": "Cada color tiene un compañero en la cara de enfrente: el negro con el amarillo, el rojo con el naranja, y el azul con el verde. Dos compañeros nunca están juntos en la misma pieza."
  },
  {
   "id": "8498705c",

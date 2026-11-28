@@ -3,6 +3,7 @@ import { FACES, Face } from '../core/geometry';
 import { Dir, phraseFor } from '../core/translator';
 import { SCAN_STEPS } from './session';
 import { allLearnPhrases } from '../core/notation';
+import { LESSONS, lessonText } from './lessons';
 
 /**
  * Frases habladas que dependen de datos (colores, números...). Están aquí para que el generador de audios
@@ -48,6 +49,7 @@ export function dynamicPhrases(): string[] {
   SCAN_STEPS.forEach((_, i) => out.add(manualScanSay(i)));
   for (const n of ['white', 'black'] as const) {
     setNeutral(n);
+    for (const l of LESSONS) out.add(lessonText(l, COLOR_ES.white));
     for (const front of COLORS) for (const up of COLORS) {
       if (front === up) continue;
       const opp: Record<ColorName, ColorName> = { white: 'yellow', yellow: 'white', red: 'orange', orange: 'red', blue: 'green', green: 'blue' };

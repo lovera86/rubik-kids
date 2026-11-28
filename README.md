@@ -40,6 +40,11 @@ La cámara del navegador solo funciona en `https://` o en `localhost`. Para prob
 10. **Final**: confeti, mensaje, cubo resuelto girable y opción de volver a jugar.
 11. **Progreso local** en `localStorage`. Nunca se guardan ni se envían fotos: de cada foto solo quedan 9 colores medios.
 
+## Además
+
+- **📘 ¿Cómo funciona el cubo?** (desde el inicio, `src/ui/Learn.tsx`, textos en `src/ui/lessons.ts`): 10 lecciones cortas con cubo 3D y voz: quién lo inventó, los centros no se mueven, colores opuestos, aristas, esquinas, cómo giran las capas, todo giro se deshace, las más de 43 trillones de mezclas, el número 20 y cómo se resuelve.
+- **Navegación**: arriba a la izquierda, ⬅️ vuelve a la pantalla anterior y 🏠 al inicio; la partida queda guardada para "Seguir donde lo dejé".
+
 ## Arquitectura (módulos del ticket)
 
 | Módulo | Archivo |
@@ -88,6 +93,6 @@ El motor, el 3D y el escaneo usan la misma geometría. Las permutaciones de giro
 - **Orden didáctico**: la app enseña la solución óptima de Kociemba (unos 20 giros, 25 pasos tras partir medias vueltas), agrupada en "misiones". **No** sigue el método por capas (cruz, primera capa...). Se eligió así porque la solución es corta y verificable. Las misiones no corresponden a cruz, capas, etc.
 - **La comprobación con cámara** mira una sola cara. Si dos giros posibles dejan esa cara igual, se pide repetir la foto o volver a escanear. Si la cara esperada coincide con la de antes del giro, no se puede distinguir.
 - **La comprobación guiada** ("¿Se ve así?") se fía de la respuesta del niño. La verificación real es la opción con cámara.
-- **Voz**: todas las frases (189) están **grabadas con una voz de IA** (Piper, local y de código abierto, voz `es_ES-sharvard-medium`, mujer; datos con licencia CC BY 3.0, Universidad de Edimburgo) en `public/voz/` (3,7 MB). Hay una sola voz; solo si faltara algún audio se usaría la síntesis del navegador como respaldo. Para volver a grabarlas tras cambiar frases: `npx vite-node scripts/list-phrases.ts` y `python -X utf8 scripts/gen-voice.py <modelo.onnx> [voz]`. Una prueba automática avisa si alguna frase no tiene audio.
+- **Voz**: todas las frases (200) están **grabadas con una voz de IA** (Piper, local y de código abierto, voz `es_ES-sharvard-medium`, mujer; datos con licencia CC BY 3.0, Universidad de Edimburgo) en `public/voz/` (3,7 MB). Hay una sola voz; solo si faltara algún audio se usaría la síntesis del navegador como respaldo. Para volver a grabarlas tras cambiar frases: `npx vite-node scripts/list-phrases.ts` y `python -X utf8 scripts/gen-voice.py <modelo.onnx> [voz]`. Una prueba automática avisa si alguna frase no tiene audio.
 - **PWA**: el service worker guarda en caché los archivos de la app tras la primera visita. El icono es un SVG; algunos Android antiguos piden PNG.
 - **No hay mano 3D modelada**: es un emoji 👆 que gira con la capa.

@@ -193,3 +193,5 @@ button.sticker:active { transform: scale(0.94); }
 .scramble { background: #fff; border-radius: 14px; padding: 8px 12px; }
 .scramble summary { cursor: pointer; font-weight: 600; }
 .scramble-moves { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; word-spacing: 6px; color: #ea580c; }
+.learn-btn { background: #e0f2fe; color: #075985; }
+.nav-actions { display: flex; gap: 8px; }

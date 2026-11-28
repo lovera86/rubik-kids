@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import CubeView from './render/CubeView';
 import Camera from './ui/Camera';
 import Timer from './ui/Timer';
+import Learn from './ui/Learn';
 import { ColorPicker, FaceGrid, Net, Palette, SpeakButton, Sticker } from './ui/widgets';
 import { COLORS, COLOR_ES, ColorName, Neutral, centersOf, faceStringToColors } from './core/colors';
 import { FACES, Face } from './core/geometry';
@@ -11,7 +12,7 @@ import { Instruction, missionCount, translateSolution } from './core/translator'
 import { checkFaceFor, diagnose, faceSlice } from './core/recovery';
 import { Lab, RGB, applyNeutral, classify, rgbToLab } from './vision/color';
 import { assembleCube, centerRefs, isSameFace, previewFaces } from './vision/videoScan';
-import { LEARNED_AFTER, Level, SCAN_STEPS, Session, baseTurnsFor, bumpLearned, clearSession, loadLearned, loadLevel, resetLearned, loadNeutral, loadSession, newSession, saveLevel, saveNeutral, saveSession } from './ui/session';
+import { LEARNED_AFTER, Level, Phase, SCAN_STEPS, Session, baseTurnsFor, bumpLearned, clearSession, loadLearned, loadLevel, resetLearned, loadNeutral, loadSession, newSession, saveLevel, saveNeutral, saveSession } from './ui/session';
 import { AudioSettings, loadAudio, saveAudio, speak, stopSpeaking, testVoice } from './ui/speech';
 import { solveInWorker, warmUpSolver } from './ui/solverClient';
 import { LEGEND_PHRASE, LETTER_NAME, learnPhrase, letterOrigin, notation, notationName } from './core/notation';
@@ -31,7 +32,7 @@ function refsFrom(s: Session): Partial<Record<ColorName, Lab>> {
 
 export default function App() {
   const [s, setS] = useState<Session>(() => newSession());
-  const [saved] = useState(() => loadSession());
+  const [saved, setSaved] = useState(() => loadSession());
   const [audio, setAudio] = useState<AudioSettings>(loadAudio);
   const [showSettings, setShowSettings] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
@@ -42,16 +43,33 @@ export default function App() {
   const setLevel = (l: Level) => { saveLevel(l); setLevelState(l); };
 
   useEffect(() => { warmUpSolver(); }, []);
-  useEffect(() => { if (s.phase !== 'welcome') saveSession(s); }, [s]);
+  useEffect(() => { if (!['welcome', 'learn', 'timer'].includes(s.phase)) saveSession(s); }, [s]); // aprender y cronómetro no pisan la partida guardada
   useEffect(() => saveAudio(audio), [audio]);
 
   const say = useCallback((t: string, force = false) => speak(t, audio, force), [audio]);
   const update = (p: Partial<Session>) => setS((o) => ({ ...o, ...p }));
+  /** Navegación de la barra de arriba. Al ir al inicio la partida queda guardada ("Seguir donde lo dejé"). */
+  const go = (phase: Phase) => {
+    stopSpeaking(); setShowSettings(false);
+    if (phase === 'welcome') { setSaved(loadSession()); setS((o) => ({ ...o, phase: 'welcome' })); return; }
+    update({ phase });
+  };
+  const back = () => {
+    if (s.phase === 'scan' && s.mode === 'manual' && s.scanStep > 0) { stopSpeaking(); update({ scanStep: s.scanStep - 1 }); return; }
+    go(BACK[s.phase]);
+  };
 
   return (
     <div className="app">
       <header className="top">
-        <div className="brand"><span className="logo">🧩</span> Rubik Kids</div>
+        {s.phase === 'welcome'
+          ? <div className="brand"><span className="logo">🧩</span> Rubik Kids</div>
+          : (
+            <div className="nav-actions">
+              <button className="icon-btn" aria-label="Atrás" onClick={back}>⬅️</button>
+              <button className="icon-btn" aria-label="Ir al inicio" onClick={() => go('welcome')}>🏠</button>
+            </div>
+          )}
         <div className="top-actions">
           <button className="icon-btn" aria-label={audio.enabled ? 'Quitar la voz' : 'Poner la voz'}
             onClick={() => { if (audio.enabled) stopSpeaking(); setAudio({ ...audio, enabled: !audio.enabled }); }}>
@@ -85,6 +103,12 @@ export default function App() {
   );
 }
 
+/** Pantalla a la que lleva el botón ⬅️ desde cada una. */
+const BACK: Record<Phase, Phase> = {
+  welcome: 'welcome', 'scan-intro': 'welcome', scan: 'scan-intro', review: 'scan-intro', solving: 'review',
+  hold: 'review', teach: 'hold', check: 'teach', help: 'teach', done: 'welcome', learn: 'welcome', timer: 'welcome',
+};
+
 interface ScreenProps {
   s: Session; setS: React.Dispatch<React.SetStateAction<Session>>; update: (p: Partial<Session>) => void;
   say: (t: string, force?: boolean) => void; saved: Session | null;
@@ -95,6 +119,7 @@ interface ScreenProps {
 function Screen(p: ScreenProps) {
   switch (p.s.phase) {
     case 'welcome': return <Welcome {...p} />;
+    case 'learn': return <Learn say={p.say} onBack={() => p.update({ phase: 'welcome' })} />;
     case 'timer': return <Timer say={p.say} onBack={() => p.update({ phase: 'welcome' })} />;
     case 'scan-intro': return <ScanIntro {...p} />;
     case 'scan': return p.s.mode === 'manual' ? <Scan {...p} /> : <VideoScan {...p} />;
@@ -138,6 +163,7 @@ function Welcome({ update, say, saved, setS, level, setLevel }: ScreenProps) {
       <h1>¡Vamos a resolver tu cubo!</h1>
       <button className="btn huge primary" onClick={() => update({ ...newSession(), phase: level === 4 ? 'timer' : 'scan-intro' })}>{level === 4 ? '⏱️ CRONÓMETRO' : 'EMPEZAR'}</button>
       <LevelPick level={level} setLevel={setLevel} />
+      <button className="btn big learn-btn" onClick={() => update({ phase: 'learn' })}>📘 ¿Cómo funciona el cubo?</button>
       {canResume && (
         <button className="btn big" onClick={() => setS({ ...saved!, phase: saved!.phase === 'check' || saved!.phase === 'help' ? 'teach' : saved!.phase })}>
           ⏯️ Seguir donde lo dejé
